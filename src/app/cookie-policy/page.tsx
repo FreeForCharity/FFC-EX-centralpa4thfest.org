@@ -111,101 +111,57 @@ export default function CookiePolicy() {
             <strong>3.2 Functional Cookies (Always Active)</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            These cookies enable essential functionality such as donation processing and application
-            forms. They are necessary for these services to work and cannot be disabled if you wish
-            to use these features.
+            This site does not set functional cookies of its own. Our donate buttons and race
+            registration links open other websites, which set their own cookies there under their
+            own policies.
           </p>
 
-          {/* Microsoft Forms */}
+          {/* Linked services */}
           <div className="bg-gray-50 p-4 rounded-lg mb-4">
-            <h4 className="font-semibold mb-2 text-[#333]">Microsoft Forms</h4>
-            <p className="text-sm mb-2 text-[#666]">
-              Used for our charity application form. Microsoft Forms may load additional third-party
-              services (including HubSpot) for form analytics and feedback collection. These
-              services are controlled by Microsoft.
-            </p>
+            <h4 className="font-semibold mb-2 text-[#333]">Donations and registration</h4>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b">
                     <th className="text-left py-2 pr-4 text-[#333]">Service</th>
                     <th className="text-left py-2 pr-4 text-[#333]">Purpose</th>
-                    <th className="text-left py-2 text-[#333]">Load Trigger</th>
+                    <th className="text-left py-2 text-[#333]">When it is used</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="border-b">
-                    <td className="py-2 pr-4 font-mono text-[#666]">Microsoft Forms</td>
-                    <td className="py-2 pr-4 text-[#666]">Charity application form processing</td>
-                    <td className="py-2 text-[#666]">When application modal opened</td>
+                    <td className="py-2 pr-4 font-mono text-[#666]">Give Lively</td>
+                    <td className="py-2 pr-4 text-[#666]">Donations</td>
+                    <td className="py-2 text-[#666]">When you click a donate button</td>
                   </tr>
-                  <tr>
-                    <td className="py-2 pr-4 font-mono text-[#666]">
-                      HubSpot (via Microsoft Forms)
-                    </td>
-                    <td className="py-2 pr-4 text-[#666]">Form analytics and feedback</td>
-                    <td className="py-2 text-[#666]">Loaded by Microsoft Forms</td>
+                  <tr className="border-b">
+                    <td className="py-2 pr-4 font-mono text-[#666]">RunSignup</td>
+                    <td className="py-2 pr-4 text-[#666]">Firecracker 4K registration</td>
+                    <td className="py-2 text-[#666]">When you click a registration link</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="text-xs mt-2 text-gray-600">
-              Privacy Policy:{' '}
+            <p className="text-xs mt-1 text-gray-600">
+              Give Lively Privacy:{' '}
               <a
-                href="https://privacy.microsoft.com/"
+                href="https://www.givelively.org/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 underline"
               >
-                https://privacy.microsoft.com/
+                https://www.givelively.org/privacy
               </a>
             </p>
             <p className="text-xs mt-1 text-gray-600">
-              HubSpot Privacy:{' '}
+              RunSignup Privacy:{' '}
               <a
-                href="https://legal.hubspot.com/privacy-policy"
+                href="https://runsignup.com/Privacy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 underline"
               >
-                https://legal.hubspot.com/privacy-policy
-              </a>
-            </p>
-          </div>
-
-          {/* Zeffy */}
-          <div className="bg-gray-50 p-4 rounded-lg mb-4">
-            <h4 className="font-semibold mb-2 text-[#333]">Zeffy Donation Platform</h4>
-            <p className="text-sm mb-2 text-[#666]">
-              Zero-fee donation processing platform embedded on our website to accept donations.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b">
-                    <th className="text-left py-2 pr-4 text-[#333]">Service</th>
-                    <th className="text-left py-2 pr-4 text-[#333]">Purpose</th>
-                    <th className="text-left py-2 text-[#333]">Load Trigger</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="py-2 pr-4 font-mono text-[#666]">Zeffy</td>
-                    <td className="py-2 pr-4 text-[#666]">Donation form and payment processing</td>
-                    <td className="py-2 text-[#666]">Embedded on donation section</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs mt-2 text-gray-600">
-              Privacy Policy:{' '}
-              <a
-                href="https://support.zeffy.com/legal-data-privacy-security"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-blue-600 underline"
-              >
-                https://support.zeffy.com/legal-data-privacy-security
+                https://runsignup.com/Privacy
               </a>
             </p>
           </div>
