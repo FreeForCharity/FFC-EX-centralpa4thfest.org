@@ -158,36 +158,34 @@ export default function PrivacyPolicy() {
           </ul>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
-            <strong>3.4. Microsoft Forms - Application Forms</strong>
+            <strong>3.4. Donations and Event Registration</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            We use Microsoft Forms (forms.office.com) for our charity application process. When you
-            submit an application through our website:
+            Our donate buttons and race registration links take you to other websites. We do not
+            collect payment details on this site. Those services collect what you enter on their own
+            pages and handle it under their own privacy policies:
           </p>
           <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Data Collected:</strong> Information you provide in the application form
-              (name, email, organization details, etc.)
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Third-Party Processing:</strong> Microsoft Forms is a service provided by
-              Microsoft Corporation. Your form submissions are processed according to
-              Microsoft&apos;s privacy policies.
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Additional Third-Party Services:</strong> Microsoft Forms may use additional
-              services (including HubSpot) for form analytics and feedback collection. These are
-              controlled by Microsoft, not {siteConfig.name}.
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Privacy Policy:</strong> Review Microsoft&apos;s privacy practices at{' '}
+              <strong>Give Lively</strong> (donations):{' '}
               <a
-                href="https://privacy.microsoft.com/"
+                href="https://www.givelively.org/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#0062cc] underline"
               >
-                https://privacy.microsoft.com/
+                https://www.givelively.org/privacy
+              </a>
+            </li>
+            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
+              <strong>RunSignup</strong> (Firecracker 4K registration):{' '}
+              <a
+                href="https://runsignup.com/Privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0062cc] underline"
+              >
+                https://runsignup.com/Privacy
               </a>
             </li>
           </ul>
