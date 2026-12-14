@@ -31,3 +31,11 @@
     }
   });
 })();
+
+// Added by FFC: keep the footer copyright years current.
+(function () {
+  var y = String(new Date().getFullYear());
+  document.querySelectorAll('[data-ffc-year]').forEach(function (el) {
+    el.textContent = y;
+  });
+})();
