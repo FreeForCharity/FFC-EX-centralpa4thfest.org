@@ -115,3 +115,77 @@
     true
   );
 })();
+
+// Added by FFC: Squarespace redraws each wavy section edge for the section's
+// current height. The copy kept the shape drawn for a desktop-width section,
+// so on a phone (where sections are much taller) the waves came out several
+// times too deep and covered buttons. Rescale each wave to the edge's real
+// height, on load and whenever the window size changes.
+(function () {
+  var NUM = /-?\d*\.?\d+(?:e-?\d+)?/gi;
+
+  function amplitude(d) {
+    var low = 1;
+    d.replace(/[ML]\s*(-?[\d.]+)\s*,\s*(-?[\d.e-]+)/g, function (m, x, y) {
+      var v = parseFloat(y);
+      if (v >= 0 && v < low) low = v;
+      return m;
+    });
+    return 1 - low;
+  }
+
+  function rescale(d, k) {
+    return d.replace(/([MLlcs])([^MLlcsz]*)/g, function (m, cmd, args) {
+      var i = 0;
+      return (
+        cmd +
+        args.replace(NUM, function (n) {
+          var odd = i++ % 2 === 1;
+          if (!odd) return n;
+          var v = parseFloat(n);
+          if (cmd === 'M' || cmd === 'L') return v < 0 ? n : String(1 - (1 - v) * k);
+          return String(v * k);
+        })
+      );
+    });
+  }
+
+  function fit() {
+    var sections = document.querySelectorAll('section.has-section-divider');
+    for (var s = 0; s < sections.length; s++) {
+      var sec = sections[s];
+      var block = sec.querySelector('.section-divider-block');
+      var border = sec.querySelector('.section-border') || sec;
+      var h = border.getBoundingClientRect().height;
+      if (!block || !h) continue;
+      var want = block.getBoundingClientRect().height / h;
+      var paths = sec.querySelectorAll('path.section-divider-clip, path.section-divider-stroke');
+      for (var p = 0; p < paths.length; p++) {
+        var path = paths[p];
+        var orig = path.getAttribute('data-ffc-d');
+        if (!orig) {
+          orig = path.getAttribute('d');
+          path.setAttribute('data-ffc-d', orig);
+        }
+        // The stroke path starts with an off-canvas marker (M-100,...) that is
+        // not part of the wave; keep it as it is.
+        var cut = orig.indexOf('M-1,');
+        var head = cut > 0 ? orig.slice(0, cut) : '';
+        var wave = cut > 0 ? orig.slice(cut) : orig;
+        var have = amplitude(wave);
+        if (!have) continue;
+        path.setAttribute('d', head + rescale(wave, want / have));
+      }
+    }
+  }
+
+  var timer;
+  function soon() {
+    clearTimeout(timer);
+    timer = setTimeout(fit, 100);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit);
+  else fit();
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', soon);
+})();
