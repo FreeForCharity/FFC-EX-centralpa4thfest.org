@@ -207,13 +207,33 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
     out,
     /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script\b[^>]*>/gi,
   );
-  if (route) {
+  // Carry the policy page's own canonical, description and social tags over.
+  // Next built them with the right origin and base path; a root-relative
+  // canonical would drop the GitHub Pages base path.
+  const own = policyHeadTags(policyHtml);
+  if (own) {
+    out = out.replace(
+      /<meta\b[^>]*(?:property|name)=["'](?:og|twitter):[a-z:_]+["'][^>]*>/gi,
+      '',
+    );
+    out = out.replace(/<\/title>/i, () => `</title>${own}`);
+  } else if (route) {
     out = out.replace(
       /<\/title>/i,
       () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
     );
   }
   return out;
+}
+
+/** The canonical, description, Open Graph and Twitter tags of a Next-built page. */
+export function policyHeadTags(policyHtml) {
+  const head = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(String(policyHtml));
+  if (!head) return '';
+  const tags = head[1].match(
+    /<link\b[^>]*rel=["']canonical["'][^>]*>|<meta\b[^>]*name=["']description["'][^>]*>|<meta\b[^>]*(?:property|name)=["'](?:og|twitter):[a-z:_]+["'][^>]*>/gi,
+  );
+  return tags && tags.some((t) => /canonical/i.test(t)) ? tags.join('') : '';
 }
 
 /** A page Next.js rendered (it loads /_next/ chunks), not a cloned WordPress page. */

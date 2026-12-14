@@ -204,7 +204,7 @@ See [TESTING.md](./TESTING.md) for the full testing guide.
 
 ## Deployment
 
-- **Live Site**: [https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/](https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/)
+- **Preview site**: [https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/](https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/) (moves to https://www.centralpa4thfest.org at cutover, #28)
 - **GitHub Pages**: Automated via GitHub Actions on push to `main`
 - **Static export**: `output: 'export'` in `next.config.ts`
 
