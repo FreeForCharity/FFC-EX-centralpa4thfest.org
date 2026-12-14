@@ -34,3 +34,13 @@ Then integrate `/tmp/snap` with FFC-Cloudflare-Automation's
 `relativize.py public`. A few small edits were then made to every copied page:
 the two `ffc/` files were linked in, leftover reCAPTCHA frames were removed,
 cart links were pointed at `#`, and `xlink:href` on SVG icons became `href`.
+
+After the copy was merged, three more scripts were run, in this order:
+
+- `site_redirects.py` turns the old Squarespace addresses (/home, /visitors,
+  /events, /volunteer-2, /about-2, /new-dropdown, /2026-sponsorship-packages,
+  /privacy-policy-2024, /-gallery, /cart) into redirect pages and renames the
+  gallery to /photos.
+- `add_contact_page.py` adds /contact, built from the Celebrations page.
+- `add_head_meta.py` adds the CSP, referrer, theme-color and manifest tags
+  that `layout.tsx` gives the Next.js pages.
