@@ -21,3 +21,19 @@
 .sqs-blockStatus {
   display: none !important;
 }
+
+/* Added by FFC: the site red (#ec1628) is 4.46:1 on white, just under the
+   WCAG AA minimum of 4.5:1 for links and small text. One shade darker
+   (#e61426, 4.67:1) passes and looks the same. */
+:root {
+  --accent-hsl: 354.86, 84%, 49.02%;
+  --safeDarkAccent-hsl: 354.86, 84%, 49.02%;
+}
+
+/* Added by FFC: the newsletter blurb was light blue on white (2:1), too faint
+   to read. Use the site's dark blue, the colour of the heading above it.
+   Only the white sections: the footer form sits on blue and stays white. */
+section[data-section-theme=''] .newsletter-form-header-description,
+section[data-section-theme=''] .newsletter-form-header-description p {
+  color: hsla(var(--darkAccent-hsl), 1) !important;
+}
