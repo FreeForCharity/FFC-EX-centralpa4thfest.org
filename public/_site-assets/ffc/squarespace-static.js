@@ -189,3 +189,94 @@
   window.addEventListener('load', fit);
   window.addEventListener('resize', soon);
 })();
+
+// Gallery reels (Photos page): Squarespace's own reel script does not run on
+// the static copy, so the arrows did nothing. Lay the photos out in a row with
+// the current one centred, and move one photo per arrow click, looping.
+(function () {
+  function widths(items, h) {
+    return items.map(function (it) {
+      var img = it.querySelector('img');
+      var d = ((img && img.getAttribute('data-image-dimensions')) || '3x2').split('x');
+      var w = Number(d[0]) || 3;
+      var hh = Number(d[1]) || 2;
+      return Math.round((h * w) / hh);
+    });
+  }
+
+  function layout(reel) {
+    var list = reel.querySelector('.gallery-reel-list');
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.querySelectorAll('.gallery-reel-item'));
+    var n = items.length;
+    if (!n) return;
+    var h = list.clientHeight || reel.clientHeight;
+    var w = list.clientWidth || reel.clientWidth;
+    if (!h || !w) return;
+    var ws = widths(items, h);
+    var a = ((reel.ffcIndex || 0) % n + n) % n;
+    var pos = [];
+    var left = (w - ws[a]) / 2;
+    var right = left + ws[a];
+    pos[a] = left;
+    // Half the photos go to the right of the current one, the rest to the left.
+    for (var k = 1; k <= Math.floor(n / 2); k++) {
+      var i = (a + k) % n;
+      pos[i] = right;
+      right += ws[i];
+    }
+    for (var m = 1; m < n - Math.floor(n / 2); m++) {
+      var q = (a - m + n) % n;
+      left -= ws[q];
+      pos[q] = left;
+    }
+    items.forEach(function (it, idx) {
+      it.style.width = ws[idx] + 'px';
+      it.style.height = h + 'px';
+      it.style.transform = 'translate(' + Math.round(pos[idx]) + 'px, 0)';
+      var src = it.querySelector('.gallery-reel-item-src');
+      if (src) {
+        src.setAttribute('data-visible', 'true');
+        src.setAttribute('data-loaded', 'true');
+      }
+      if (idx === a) it.setAttribute('data-active', 'true');
+      else it.removeAttribute('data-active');
+    });
+  }
+
+  function setup() {
+    var reels = document.querySelectorAll('.gallery-reel');
+    Array.prototype.forEach.call(reels, function (reel) {
+      if (reel.ffcReel) return;
+      reel.ffcReel = true;
+      reel.ffcIndex = 0;
+      var next = reel.querySelector('[data-next]');
+      var prev = reel.querySelector('[data-previous]');
+      if (next)
+        next.addEventListener('click', function (e) {
+          e.preventDefault();
+          reel.ffcIndex++;
+          layout(reel);
+        });
+      if (prev)
+        prev.addEventListener('click', function (e) {
+          e.preventDefault();
+          reel.ffcIndex--;
+          layout(reel);
+        });
+      layout(reel);
+    });
+  }
+
+  var t;
+  function all() {
+    Array.prototype.forEach.call(document.querySelectorAll('.gallery-reel'), layout);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+  else setup();
+  window.addEventListener('load', all);
+  window.addEventListener('resize', function () {
+    clearTimeout(t);
+    t = setTimeout(all, 100);
+  });
+})();
