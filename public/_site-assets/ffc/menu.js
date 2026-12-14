@@ -39,3 +39,26 @@
     el.textContent = y;
   });
 })();
+
+// Added by FFC: mark the menu item for the page you are on, as Squarespace
+// did (it underlines the item, or the folder that holds it).
+(function () {
+  function clean(p) {
+    return p.replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
+  }
+  var here = clean(location.pathname);
+  var items = document.querySelectorAll('.header-nav-item');
+  items.forEach(function (item) {
+    var links = item.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      var raw = a.getAttribute('href') || '';
+      if (!raw || raw.charAt(0) === '#' || a.origin !== location.origin) continue;
+      if (clean(a.pathname) === here) {
+        item.classList.add('header-nav-item--active');
+        a.setAttribute('aria-current', 'page');
+        return;
+      }
+    }
+  });
+})();
