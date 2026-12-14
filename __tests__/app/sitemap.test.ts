@@ -14,12 +14,21 @@
 // covers rather more: every captured page, not eight template ones.
 import fs from 'fs'
 import path from 'path'
-import sitemap, { routes, discoverExportedPages, PUBLIC_DIR } from '../../src/app/sitemap'
+import sitemap, {
+  routes,
+  discoverExportedPages,
+  isRedirectStub,
+  POLICY_PAGES,
+  PUBLIC_DIR,
+} from '../../src/app/sitemap'
 import { siteConfig } from '../../src/lib/site.config'
 
 describe('sitemap.ts', () => {
-  it('lists every exported page exactly once', () => {
-    const discovered = discoverExportedPages().sort()
+  it('lists every exported page and policy page exactly once, and no redirect stub', () => {
+    const discovered = [
+      ...discoverExportedPages().filter((p) => !isRedirectStub(p)),
+      ...POLICY_PAGES,
+    ].sort()
     const sitemapPaths = routes.map((r) => r.path).sort()
 
     expect(sitemapPaths).toEqual(discovered)
@@ -70,10 +79,17 @@ describe('sitemap.ts', () => {
     const onDisk = fs
       .readdirSync(PUBLIC_DIR, { withFileTypes: true })
       .filter((e) => e.isDirectory() && !/^[._]/.test(e.name))
-      .filter((e) => fs.existsSync(path.join(PUBLIC_DIR, e.name, 'index.html'))).length
+      .filter((e) => fs.existsSync(path.join(PUBLIC_DIR, e.name, 'index.html')))
+      .filter((e) => !isRedirectStub(`/${e.name}`)).length
 
     if (onDisk === 0) return // a repo with no capture yet has nothing to check
     const topLevel = routes.filter((r) => r.path !== '/' && r.path.lastIndexOf('/') === 0).length
-    expect(topLevel).toBe(onDisk)
+    expect(topLevel).toBe(onDisk + POLICY_PAGES.length)
+  })
+
+  it('leaves out the old-address redirect stubs', () => {
+    const stubs = discoverExportedPages().filter((p) => isRedirectStub(p))
+    expect(stubs.length).toBeGreaterThan(0)
+    for (const s of stubs) expect(routes.map((r) => r.path)).not.toContain(s)
   })
 })

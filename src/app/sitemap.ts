@@ -12,7 +12,7 @@
 // version asserted in a unit test — the sitemap cannot silently fall behind
 // what is published — becomes structural here, because there is no second copy
 // of the truth to drift from.
-import { readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
 import { join } from 'node:path'
 import type { MetadataRoute } from 'next'
@@ -65,10 +65,34 @@ export function discoverExportedPages(dir: string = PUBLIC_DIR, prefix = ''): st
   return out
 }
 
+// Old Squarespace addresses kept as redirect stubs (tools/squarespace-capture/
+// site_redirects.py) are not pages: they are noindex and point elsewhere, so
+// listing them would send search engines to a redirect. Added by FFC review.
+export const REDIRECT_MARKER = '<!-- ffc-redirect -->'
+
+export function isRedirectStub(urlPath: string, dir: string = PUBLIC_DIR): boolean {
+  const file = join(dir, urlPath, 'index.html')
+  return existsSync(file) && readFileSync(file, 'utf8').includes(REDIRECT_MARKER)
+}
+
+// The policy pages are Next.js routes (src/app/<route>/page.tsx), not files in
+// public/, so discovery cannot see them.
+export const POLICY_PAGES = [
+  '/privacy-policy',
+  '/cookie-policy',
+  '/terms-of-service',
+  '/donation-policy',
+  '/vulnerability-disclosure-policy',
+  '/security-acknowledgements',
+] as const
+
 // Priority schema: 1.0 for the front page, 0.5 for everything else. The capture
 // carries no signal that would distinguish a section landing page from a post,
 // so inventing a finer gradient here would be decoration, not information.
-export const routes: readonly SitemapEntry[] = discoverExportedPages()
+export const routes: readonly SitemapEntry[] = [
+  ...discoverExportedPages().filter((path) => !isRedirectStub(path)),
+  ...POLICY_PAGES,
+]
   .sort()
   .map((path) => ({
     path,
