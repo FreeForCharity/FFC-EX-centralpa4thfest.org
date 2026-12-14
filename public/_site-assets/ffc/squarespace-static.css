@@ -31,8 +31,9 @@
 }
 
 /* Added by FFC: the newsletter blurb was light blue on white (2:1), too faint
-   to read. Use the site's dark blue, the colour of the heading above it. */
-.newsletter-form-header-description,
-.newsletter-form-header-description p {
+   to read. Use the site's dark blue, the colour of the heading above it.
+   Only the white sections: the footer form sits on blue and stays white. */
+section[data-section-theme=''] .newsletter-form-header-description,
+section[data-section-theme=''] .newsletter-form-header-description p {
   color: hsla(var(--darkAccent-hsl), 1) !important;
 }
