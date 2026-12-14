@@ -15,3 +15,9 @@
 #floatingCart {
   display: none !important;
 }
+
+/* Squarespace's editor-only warning ("This newsletter signup form needs a
+   storage option") was captured with the page; visitors should not see it. */
+.sqs-blockStatus {
+  display: none !important;
+}
