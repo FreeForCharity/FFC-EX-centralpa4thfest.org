@@ -1,0 +1,36 @@
+# Squarespace capture
+
+These scripts made the copy of the Squarespace site in `public/`. The FFC site
+copier (workflow 702) only handles WordPress, so the Squarespace site was copied
+from the rendered pages instead.
+
+1. `capture.mjs` opens each page in Chromium, scrolls it so lazy images load,
+   saves every image, stylesheet and font it used under `public/_site-assets/`,
+   and writes the rendered page with Squarespace's scripts removed.
+2. `postprocess.py` replaces the Adobe Fonts (Typekit) faces, which are licensed
+   to Squarespace and may not be self-hosted, with free look-alikes (Figtree for
+   Proxima Nova, Source Sans 3 for Adelle Sans). It also saves any remaining
+   Squarespace font or image the pages reference and deletes captured files
+   nothing uses.
+3. `relativize.py` makes every link relative, so the copy works both at the
+   GitHub Pages project path and at the domain root.
+
+`public/_site-assets/ffc/` holds two small files FFC added: a stylesheet that
+shows elements Squarespace's scripts would have faded in and hides the member
+login and cart, and a script that runs the phone menu.
+
+To capture again, from the repository root (Playwright needed):
+
+```bash
+REDIRECTS='{"/about-2":"/board-committees/","/new-dropdown":"/sponsorship/","/volunteer-2":"/volunteer-opportunities/","/events":"/firecracker-4k/"}' \
+  node tools/squarespace-capture/capture.mjs https://www.centralpa4thfest.org /tmp/snap / /home /visitors \
+  /board-committees /proud-american-fund /2026-sponsorship-packages /privacy-policy-2024 \
+  /volunteer-opportunities /fireworks /-gallery /firecracker-car-show /volunteer-sign-up \
+  /parade /firecracker-4k /sponsorship /celebrations
+```
+
+Then integrate `/tmp/snap` with FFC-Cloudflare-Automation's
+`scripts/integrate-clone-into-nextjs.mjs` and run `postprocess.py public` and
+`relativize.py public`. A few small edits were then made to every copied page:
+the two `ffc/` files were linked in, leftover reCAPTCHA frames were removed,
+cart links were pointed at `#`, and `xlink:href` on SVG icons became `href`.
