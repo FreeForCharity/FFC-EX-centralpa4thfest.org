@@ -9,6 +9,8 @@
     "^https://forms.monday.com/.*",
     "^https://www\\.zeffy\\.com/privacy/?$",
     "^https://secure\\.givelively\\.org/.*",
+    "^https://([a-z0-9-]+\\.)?instagram\\.com/.*",
+    "^https://7mmstatecollege\\.com/.*",
     "^mailto:.*",
     "^tel:.*"
   ],
