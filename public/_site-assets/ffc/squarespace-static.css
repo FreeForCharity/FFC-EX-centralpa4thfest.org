@@ -1,0 +1,17 @@
+/* Added by FFC: Squarespace fades these in with its own script, which a static
+   copy does not run. Show them as they appear after the fade. */
+.preFade, .preSlide, .preScale, .preClip, .preFlex {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
+}
+
+/* Squarespace member Login and shopping cart need Squarespace's servers and
+   cannot work on a static site, so they are hidden. */
+.user-accounts-link,
+.sqs-custom-cart,
+.header-actions-action--cart,
+.showOnDesktop .sqs-custom-cart,
+#floatingCart {
+  display: none !important;
+}

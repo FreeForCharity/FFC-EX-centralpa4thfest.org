@@ -1,5 +1,6 @@
 {
   "skip": [
+    "^https://freeforcharity\\.github\\.io/.*",
     "^https://ffcworkingsite1\\.org/.*",
     "^https://github.com/(?!FreeForCharity/FFC_Single_Page_Template).*",
     "^https://([a-z0-9-]+\\.)?linkedin\\.com/.*",
@@ -7,6 +8,7 @@
     "^https://([a-z0-9-]+\\.)?facebook\\.com/.*",
     "^https://forms.monday.com/.*",
     "^https://www\\.zeffy\\.com/privacy/?$",
+    "^https://secure\\.givelively\\.org/.*",
     "^mailto:.*",
     "^tel:.*"
   ],
