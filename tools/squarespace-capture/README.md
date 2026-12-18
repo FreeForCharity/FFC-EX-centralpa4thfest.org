@@ -44,3 +44,5 @@ After the copy was merged, three more scripts were run, in this order:
 - `add_contact_page.py` adds /contact, built from the Celebrations page.
 - `add_head_meta.py` adds the CSP, referrer, theme-color and manifest tags
   that `layout.tsx` gives the Next.js pages.
+- `zeffy_donate.py` points every Donate link at the 4th Fest Zeffy form, adds
+  Zeffy's pop-up attribute and script, and allows Zeffy in each page's CSP.

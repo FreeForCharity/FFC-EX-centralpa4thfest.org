@@ -167,14 +167,14 @@ export default function PrivacyPolicy() {
           </p>
           <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Give Lively</strong> (donations):{' '}
+              <strong>Zeffy</strong> (donations):{' '}
               <a
-                href="https://www.givelively.org/privacy"
+                href="https://www.zeffy.com/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-[#0062cc] underline"
               >
-                https://www.givelively.org/privacy
+                https://www.zeffy.com/privacy-policy
               </a>
             </li>
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
