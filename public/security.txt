@@ -21,7 +21,7 @@
 Contact: mailto:centralpa4thfest@gmail.com
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/.well-known/security.txt
-Canonical: https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/security.txt
-Policy: https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/vulnerability-disclosure-policy
-Acknowledgments: https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/security-acknowledgements
+Canonical: https://staging.centralpa4thfest.org/.well-known/security.txt
+Canonical: https://staging.centralpa4thfest.org/security.txt
+Policy: https://staging.centralpa4thfest.org/vulnerability-disclosure-policy
+Acknowledgments: https://staging.centralpa4thfest.org/security-acknowledgements
