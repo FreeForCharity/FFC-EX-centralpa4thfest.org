@@ -78,13 +78,21 @@ describe('Policy page rendering', () => {
   // "(EIN: <ein>)." — guards against a reformat splitting the parenthetical.
   // Reads whichever sentence this site's configured tax status calls for, so a
   // correctly provisioned pre-501(c)(3) charity does not fail its own CI.
+  // 10 P.S. 162.13(b)(1): the public name is followed by the registered legal name.
+  const nameWithLegal = () => {
+    const legal = siteConfig.legalName?.trim() ?? ''
+    return legal && legal !== siteConfig.name
+      ? `${siteConfig.name}, the public name of ${legal},`
+      : siteConfig.name
+  }
+
   it('Donation Policy states the EIN in one clean parenthetical', () => {
     const { container } = render(<DonationPolicyPage />)
     const einClause = siteConfig.ein.trim() ? ` (EIN: ${siteConfig.ein.trim()})` : ''
     expect(container.textContent).toContain(
       siteConfig.taxStatusLabel.trim()
-        ? `${siteConfig.name} is a qualified 501(c)(3) nonprofit organization${einClause}.`
-        : `${siteConfig.name}${einClause} has not yet received IRS recognition`
+        ? `${nameWithLegal()} is a qualified 501(c)(3) nonprofit organization${einClause}.`
+        : `${nameWithLegal()}${einClause} has not yet received IRS recognition`
     )
   })
 
@@ -94,14 +102,14 @@ describe('Policy page rendering', () => {
     const original = { ein: siteConfig.ein, taxStatusLabel: siteConfig.taxStatusLabel }
     try {
       siteConfig.ein = ''
-      for (const taxStatusLabel of ['a US 501c3 Non Profit', '']) {
+      for (const taxStatusLabel of ['a US 501(c)(3) Non Profit', '']) {
         siteConfig.taxStatusLabel = taxStatusLabel
         const { container, unmount } = render(<DonationPolicyPage />)
         expect(container.textContent).not.toContain('EIN:')
         expect(container.textContent).toContain(
           taxStatusLabel
-            ? `${siteConfig.name} is a qualified 501(c)(3) nonprofit organization.`
-            : `${siteConfig.name} has not yet received IRS recognition`
+            ? `${nameWithLegal()} is a qualified 501(c)(3) nonprofit organization.`
+            : `${nameWithLegal()} has not yet received IRS recognition`
         )
         unmount()
       }
@@ -121,11 +129,34 @@ describe('Policy page rendering', () => {
       expect(container.textContent).not.toContain('Donations are tax-deductible')
       expect(container.textContent).toContain('may not be tax-deductible')
       unmount()
-      siteConfig.taxStatusLabel = 'a US 501c3 Non Profit'
+      siteConfig.taxStatusLabel = 'a US 501(c)(3) Non Profit'
       const { container: recognized } = render(<DonationPolicyPage />)
       expect(recognized.textContent).toContain('Donations are tax-deductible')
     } finally {
       siteConfig.taxStatusLabel = original
+    }
+  })
+
+  it('Donation Policy prints each state solicitation disclosure verbatim', () => {
+    render(<DonationPolicyPage />)
+    const disclosures = siteConfig.solicitationDisclosures ?? []
+    const rendered = screen.queryAllByTestId('solicitation-disclosure')
+    expect(rendered.map((el) => el.textContent)).toEqual([...disclosures])
+    if (disclosures.length) {
+      expect(
+        screen.getByRole('heading', { level: 2, name: 'State Registration Disclosure' })
+      ).toBeInTheDocument()
+    }
+  })
+
+  it('Donation Policy names the legal name only when it differs', () => {
+    const original = siteConfig.legalName
+    try {
+      siteConfig.legalName = undefined
+      const { container } = render(<DonationPolicyPage />)
+      expect(container.textContent).not.toContain('the public name of')
+    } finally {
+      siteConfig.legalName = original
     }
   })
 
@@ -176,7 +207,7 @@ describe('Policy page rendering', () => {
       const { container, unmount } = render(<DonationPolicyPage />)
       expect(container.textContent).not.toMatch(/for tax purposes/)
       unmount()
-      siteConfig.taxStatusLabel = 'a US 501c3 Non Profit'
+      siteConfig.taxStatusLabel = 'a US 501(c)(3) Non Profit'
       const { container: recognized } = render(<DonationPolicyPage />)
       expect(recognized.textContent).toMatch(/receipt for tax purposes/)
     } finally {

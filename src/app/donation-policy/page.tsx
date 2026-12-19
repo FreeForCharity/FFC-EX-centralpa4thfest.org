@@ -8,7 +8,7 @@ import ContactEmail from '@/components/policy/ContactEmail'
 // The date this text last changed in substance. It merged the template's two
 // donation policies into this one (FFC footer standard: one donation policy per
 // site, branded to the site's own organization).
-const EFFECTIVE_DATE = 'October 14, 2026'
+const EFFECTIVE_DATE = 'December 19, 2026'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Donation Policy',
@@ -30,6 +30,12 @@ const h2 = 'font-[var(--font-faustina)] text-[32px] leading-[40px] mt-8 mb-4'
  */
 export default function DonationPolicy() {
   const name = siteConfig.name
+  // PA 10 P.S. 162.13(b)(1): a public or program name used in a solicitation
+  // must be followed by the legal name as registered with the state.
+  const legalName = siteConfig.legalName?.trim() ?? ''
+  const nameWithLegal =
+    legalName && legalName !== name ? `${name}, the public name of ${legalName},` : name
+  const disclosures = (siteConfig.solicitationDisclosures ?? []).filter((d) => d.trim())
   // A legal claim, made only when siteConfig.taxStatusLabel says the
   // organization holds IRS 501(c)(3) recognition.
   const taxExempt = siteConfig.taxStatusLabel.trim() !== ''
@@ -57,13 +63,13 @@ export default function DonationPolicy() {
           <h2 className={h2}>Tax Deductibility</h2>
           {taxExempt ? (
             <p>
-              {name} is a qualified 501(c)(3) nonprofit organization
+              {nameWithLegal} is a qualified 501(c)(3) nonprofit organization
               {`${einClause}.`} Donations are tax-deductible to the full extent allowed by law.
               Please consult your own tax advisor about how the law applies to your gift.
             </p>
           ) : (
             <p>
-              {name}
+              {nameWithLegal}
               {einClause} has not yet received IRS recognition as a 501(c)(3) organization, so
               donations may not be tax-deductible. Please consult a tax advisor before claiming a
               deduction.
@@ -87,6 +93,17 @@ export default function DonationPolicy() {
             {name} may decline any gift that does not fit its mission, that it cannot use or manage
             responsibly, or that would expose it to legal or financial risk.
           </p>
+
+          {disclosures.length > 0 && (
+            <>
+              <h2 className={h2}>State Registration Disclosure</h2>
+              {disclosures.map((d) => (
+                <p key={d} data-testid="solicitation-disclosure">
+                  {d}
+                </p>
+              ))}
+            </>
+          )}
 
           <h2 className={h2}>Receipts and Acknowledgment</h2>
           <p>
