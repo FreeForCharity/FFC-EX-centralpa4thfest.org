@@ -95,6 +95,17 @@
         email.focus();
         return;
       }
+      // Tell the analytics loader (it only passes this on after consent).
+      // The form's type goes along, never the answers.
+      var path = location.pathname;
+      var kind = newsletter
+        ? 'newsletter'
+        : /\/sponsorship(\/|$)/.test(path)
+          ? 'sponsor'
+          : /\/volunteer-sign-up(\/|$)/.test(path)
+            ? 'volunteer'
+            : 'other';
+      document.dispatchEvent(new CustomEvent('ffc:form-send', { detail: { form: kind } }));
       var page = document.title.split(' — ')[0];
       var subject = newsletter ? '4th Fest email updates' : page + ' form';
       var body = newsletter

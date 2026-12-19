@@ -10,6 +10,20 @@
  * visitor accepts, keeps all advertising signals denied, and clears the
  * Analytics cookies when an earlier Accept is changed to Decline.
  *
+ * Once Tag Manager is loaded, the loader also sends the site's conversion
+ * events to the data layer (the container turns them into GA4 events):
+ *   donate_click        link to Give Lively or Zeffy
+ *   register_4k_click   link to RunSignup (Firecracker 4K)
+ *   email_click         mailto: link (address only, never the prefilled body)
+ *   phone_click         tel: link
+ *   sponsor_form_send / volunteer_form_send / newsletter_signup / form_send
+ *                       a form that passed its checks (squarespace-static.js
+ *                       fires `ffc:form-send`); no answers are sent
+ *
+ * Board members mark a device as internal by opening any page with
+ * `?internal=1` (`?internal=0` undoes it). The flag lives in localStorage and
+ * sets `traffic_type: internal`, which GA4's internal-traffic filter drops.
+ *
  * The container id is read from src/lib/analytics.config.ts, so there is one
  * place to change it. An empty id means "no container yet": nothing is added.
  *
@@ -42,12 +56,41 @@ var m=document.cookie.match(/(?:^|;\\s*)cookie-consent=([^;]*)/);
 if(!m)return false;
 try{return JSON.parse(decodeURIComponent(m[1])).analytics===true;}catch(e){return false;}
 }
+function internal(){
+try{
+var q=new URLSearchParams(location.search).get('internal');
+if(q==='1')localStorage.setItem('ffc-internal','1');
+if(q==='0')localStorage.removeItem('ffc-internal');
+return localStorage.getItem('ffc-internal')==='1';
+}catch(e){return false;}
+}
+var isInternal=internal();
+function track(name,data){
+if(!loaded||!allowed())return;
+var o={event:name};
+for(var k in data)o[k]=data[k];
+window.dataLayer.push(o);
+}
+function linkEvent(a){
+var href=a.getAttribute('href')||'';
+var text=(a.textContent||'').replace(/\\s+/g,' ').trim().slice(0,100);
+var scheme=href.split(':')[0].toLowerCase();
+if(scheme==='mailto')return['email_click',{link_url:href.split('?')[0],link_text:text}];
+if(scheme==='tel')return['phone_click',{link_url:href.split('?')[0],link_text:text}];
+var host=(a.hostname||'').toLowerCase();
+function on(d){return host===d||host.slice(-d.length-1)==='.'+d;}
+if(on('givelively.org')||on('zeffy.com'))return['donate_click',{link_url:a.href,link_text:text}];
+if(on('runsignup.com'))return['register_4k_click',{link_url:a.href,link_text:text}];
+return null;
+}
+var FORMS={sponsor:'sponsor_form_send',volunteer:'volunteer_form_send',newsletter:'newsletter_signup'};
 function apply(){
 var ok=allowed();
 if(!loaded){
 if(!ok)return;
 loaded=true;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+if(isInternal)window.dataLayer.push({traffic_type:'internal'});
 window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
 var s=document.createElement('script');
 s.async=true;
@@ -70,6 +113,13 @@ for(var i=0;i<host.length-1;i++)document.cookie=n+'=; path=/; max-age=0; domain=
 document.addEventListener('click',function(e){
 var t=e.target;
 if(t&&t.getAttribute&&t.getAttribute('data-ffc-consent'))apply();
+var a=t&&t.closest&&t.closest('a[href]');
+var ev=a&&linkEvent(a);
+if(ev)track(ev[0],ev[1]);
+});
+document.addEventListener('ffc:form-send',function(e){
+var type=(e.detail&&e.detail.form)||'other';
+track(FORMS[type]||'form_send',{form_type:type});
 });
 apply();
 })();`
