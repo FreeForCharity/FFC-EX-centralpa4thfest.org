@@ -1,0 +1,52 @@
+name: Google - Smoke Test (read only)
+
+# Proves this repo can reach 4th Fest's Google Workspace, Analytics, Tag Manager
+# and Search Console without any stored key (#91, #101). It only reads, and
+# prints counts and error codes because these logs are public.
+#
+# Google accepts sign-ins from this repo's main branch only, so a run started
+# from any other branch fails at the environment check.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Read-only checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: google-prod-read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Sign in to Google (keyless)
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: centralpa4thfest-api-prod
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Run read-only checks
+        env:
+          GOOGLE_AUTH_TOKEN: ${{ steps.auth.outputs.auth_token }}
+          GCP_SA: ${{ vars.GCP_SA }}
+          GCP_SA_GA: ${{ vars.GCP_SA_GA }}
+          GWS_CUSTOMER_ID: ${{ vars.GWS_CUSTOMER_ID }}
+          GWS_ADMIN_SUBJECT: ${{ vars.GWS_ADMIN_SUBJECT }}
+          GA4_PROPERTY: ${{ vars.GA4_PROPERTY }}
+          GTM_ACCOUNT: ${{ vars.GTM_ACCOUNT }}
+          GTM_CONTAINER: ${{ vars.GTM_CONTAINER }}
+        run: node scripts/google-smoke.mjs
