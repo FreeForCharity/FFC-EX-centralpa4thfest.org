@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { render } from '@testing-library/react'
 import { siteConfig } from '@/lib/site.config'
+import ContactDetails from '@/components/policy/ContactDetails'
 
 /**
  * The cloned pages in public/ carry their own footer. Every one of them that
@@ -47,4 +49,13 @@ describe('cloned page footers', () => {
       }
     }
   )
+})
+
+describe('policy contact details', () => {
+  it('pairs the public name with the legal name', () => {
+    const { container } = render(<ContactDetails />)
+    if (siteConfig.legalName && siteConfig.legalName !== siteConfig.name) {
+      expect(container.textContent).toContain(`${siteConfig.name} (${siteConfig.legalName})`)
+    }
+  })
 })

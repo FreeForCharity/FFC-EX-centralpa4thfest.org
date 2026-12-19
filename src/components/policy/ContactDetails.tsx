@@ -26,6 +26,9 @@ export default function ContactDetails({ heading }: { heading?: string }) {
       <ul className="list-disc pl-[20px] space-y-[6px]">
         <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
           <strong>Organization:</strong> {siteConfig.name}
+          {siteConfig.legalName?.trim() && siteConfig.legalName.trim() !== siteConfig.name
+            ? ` (${siteConfig.legalName.trim()})`
+            : ''}
         </li>
         <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
           <strong>Email:</strong> <ContactEmail className="text-[#0062cc] underline" />
