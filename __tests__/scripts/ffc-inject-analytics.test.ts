@@ -20,11 +20,10 @@ function click(choice: string) {
 const gtmScripts = () => document.querySelectorAll('script[src*="googletagmanager.com/gtm.js"]')
 
 async function startPage() {
-  const { loaderScript } = await load()
+  const { loaderCode } = await load()
   document.head.innerHTML = ''
   document.body.innerHTML = PAGE
-  const code = loaderScript('GTM-TEST123').replace(/^<script[^>]*>|<\/script>$/g, '')
-  window.eval(code)
+  window.eval(loaderCode('GTM-TEST123'))
 }
 
 describe('static page analytics loader', () => {

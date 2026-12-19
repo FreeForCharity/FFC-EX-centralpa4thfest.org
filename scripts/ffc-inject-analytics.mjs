@@ -31,9 +31,9 @@ export function readGtmId(source) {
   return id
 }
 
-/** The inline loader for one container id. */
-export function loaderScript(id) {
-  return `<script id="${LOADER_ID}">(function(){
+/** The loader's JavaScript for one container id. */
+export function loaderCode(id) {
+  return `(function(){
 var loaded=false;
 window.dataLayer=window.dataLayer||[];
 function gtag(){window.dataLayer.push(arguments);}
@@ -72,7 +72,12 @@ var t=e.target;
 if(t&&t.getAttribute&&t.getAttribute('data-ffc-consent'))apply();
 });
 apply();
-})();</script>`
+})();`
+}
+
+/** The loader as an inline script element. */
+export function loaderScript(id) {
+  return `<script id="${LOADER_ID}">${loaderCode(id)}</script>`
 }
 
 /** Add the loader to one page. Returns the page unchanged when it does not apply. */
