@@ -71,6 +71,19 @@ export const PENDING_TEXT = 'Awaiting information from the charity'
 export type SiteConfig = {
   /** Display name of the charity (used in titles, OG/Twitter cards). */
   name: string
+  /**
+   * Legal name exactly as registered with the state (and the IRS), when it
+   * differs from the public `name`. PA law (10 P.S. 162.13) requires a
+   * solicitation that uses a program or public name to be followed by the
+   * registered legal name, and the state disclosure statement names it.
+   * Omit when the public name is the legal name.
+   */
+  legalName?: string
+  /**
+   * The verbatim charitable-solicitation disclosure statement(s) a state
+   * requires on solicitations, shown on the donation policy. Omit for none.
+   */
+  solicitationDisclosures?: readonly string[]
   /** Short tagline used in the default title template. */
   tagline: string
   /**
@@ -165,7 +178,7 @@ export type SiteConfig = {
   guidestar: { sealUrl: string; profileUrl: string; directProfileUrl: string }
   /**
    * Tax-status clause appended to the footer copyright line, e.g.
-   * 'a US 501c3 Non Profit'. It is a legal claim, so it must be true: an
+   * 'a US 501(c)(3) Non Profit'. It is a legal claim, so it must be true: an
    * organization without IRS 501(c)(3) recognition sets it to '' and both the
    * footer clause and the donation policy's tax-deductibility sentence are
    * then left out. Same key and shape as the Single Page template.
@@ -195,6 +208,13 @@ export type SiteConfig = {
 
 export const siteConfig: SiteConfig = {
   name: 'Central PA 4th Fest',
+  // As registered with the PA Department of State (entity 2966506) and the
+  // PA charity registry (certificate 28627). See issue #104.
+  legalName: 'Central Pennsylvania July 4th, Inc.',
+  // 10 P.S. 162.13(c): printed verbatim on every written solicitation.
+  solicitationDisclosures: [
+    'The official registration and financial information of Central Pennsylvania July 4th, Inc. may be obtained from the Pennsylvania Department of State by calling toll free, within Pennsylvania, 1 (800) 732-0999. Registration does not imply endorsement.',
+  ],
   tagline: 'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA!',
   mission:
     'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA! Enjoy spectacular fireworks, live music, family activities, and more.',
@@ -227,7 +247,7 @@ export const siteConfig: SiteConfig = {
   ein: '25-1875596',
   phone: { display: '', tel: '' },
   addresses: [],
-  taxStatusLabel: 'a US 501c3 Non Profit',
+  taxStatusLabel: 'a US 501(c)(3) Non Profit',
   guidestar: {
     sealUrl: '',
     profileUrl:
