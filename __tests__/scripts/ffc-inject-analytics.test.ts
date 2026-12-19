@@ -170,6 +170,13 @@ describe('static page analytics loader', () => {
     setChoice(true)
     click('accept')
     expect(layer()).toContainEqual({ traffic_type: 'internal' })
+    // The page_view the Google tag sends on load only picks the flag up from a gtag set.
+    expect(
+      layer().some((e) => {
+        const a = Array.from(e as unknown as ArrayLike<unknown>)
+        return a[0] === 'set' && (a[1] as { traffic_type?: string })?.traffic_type === 'internal'
+      })
+    ).toBe(true)
     expect(localStorage.getItem('ffc-internal')).toBe('1')
 
     window.history.replaceState(null, '', '/?internal=0')

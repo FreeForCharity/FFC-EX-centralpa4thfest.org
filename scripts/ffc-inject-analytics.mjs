@@ -22,7 +22,8 @@
  *
  * Board members mark a device as internal by opening any page with
  * `?internal=1` (`?internal=0` undoes it). The flag lives in localStorage and
- * sets `traffic_type: internal`, which GA4's internal-traffic filter drops.
+ * sets `traffic_type: internal` on every hit (a gtag `set`, so the automatic
+ * page_view carries it too), which GA4's internal-traffic filter drops.
  *
  * The container id is read from src/lib/analytics.config.ts, so there is one
  * place to change it. An empty id means "no container yet": nothing is added.
@@ -90,7 +91,7 @@ if(!loaded){
 if(!ok)return;
 loaded=true;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
-if(isInternal)window.dataLayer.push({traffic_type:'internal'});
+if(isInternal){window.dataLayer.push({traffic_type:'internal'});gtag('set',{traffic_type:'internal'});}
 window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
 var s=document.createElement('script');
 s.async=true;
