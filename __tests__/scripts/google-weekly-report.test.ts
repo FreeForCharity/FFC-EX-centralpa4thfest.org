@@ -1,3 +1,5 @@
+export {}
+
 const ENV = {
   GOOGLE_AUTH_TOKEN: 'federated-token',
   GCP_SA: 'reader@example.iam.gserviceaccount.com',
