@@ -13,7 +13,7 @@
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
-const SCOPE = 'https://www.googleapis.com/auth/'
+export const SCOPE = 'https://www.googleapis.com/auth/'
 const DIRECTORY = 'https://admin.googleapis.com/admin/directory/v1'
 
 /** One read call per delegated scope. `count` turns a response into a number. */
@@ -86,22 +86,22 @@ const REQUIRED = [
 ]
 
 /** Fetch JSON. Failures carry the step and status, never the response body. */
-async function request(step, url, options) {
+export async function request(step, url, options) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(30_000) })
   if (!response.ok) throw new Error(`${step}: HTTP ${response.status}`)
   return response.json()
 }
 
-const post = (token, body) => ({
+export const post = (token, body) => ({
   method: 'POST',
   headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 })
 
-const iamUrl = (account, method) =>
+export const iamUrl = (account, method) =>
   `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${account}:${method}`
 
-async function delegatedToken(env, scope, mask) {
+export async function delegatedToken(env, scope, mask) {
   const now = Math.floor(Date.now() / 1000)
   const payload = JSON.stringify({
     iss: env.GCP_SA,
