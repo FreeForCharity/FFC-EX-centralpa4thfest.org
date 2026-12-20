@@ -9,8 +9,9 @@ const PAGE =
 
 const load = () => import('../../scripts/ffc-inject-analytics.mjs')
 
-function setChoice(analytics: boolean) {
-  document.cookie = `cookie-consent=${encodeURIComponent(JSON.stringify({ analytics }))}; path=/`
+function setChoice(analytics: boolean, marketing = false) {
+  const value = encodeURIComponent(JSON.stringify({ analytics, functional: analytics, marketing }))
+  document.cookie = `cookie-consent=${value}; path=/`
 }
 
 function click(choice: string) {
@@ -78,31 +79,78 @@ describe('static page analytics loader', () => {
     expect(injectLoader(PAGE, '')).toBe(PAGE)
   })
 
-  it('requests nothing before a choice or after Decline', async () => {
+  const calls = () =>
+    (window as unknown as { dataLayer: unknown[] }).dataLayer
+      .filter((e) => e && typeof e === 'object' && !Array.isArray(e) && 0 in (e as object))
+      .map((e) => Array.from(e as ArrayLike<unknown>))
+  const defaults = () => calls().filter((c) => c[0] === 'consent' && c[1] === 'default')
+  const updates = () => calls().filter((c) => c[0] === 'consent' && c[1] === 'update')
+
+  it('denies everything in the EEA, UK and Switzerland and grants elsewhere by default', async () => {
+    const { EU_CONSENT_REGIONS: inScript } = await load()
+    const { EU_CONSENT_REGIONS } = await import('@/lib/consent-mode')
+    expect(inScript).toEqual([...EU_CONSENT_REGIONS])
     await startPage()
-    expect(gtmScripts()).toHaveLength(0)
-    setChoice(false)
-    click('decline')
-    expect(gtmScripts()).toHaveLength(0)
+    const [regional, rest] = defaults().map((c) => c[2] as Record<string, unknown>)
+    expect(regional).toMatchObject({
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      security_storage: 'granted',
+      wait_for_update: 500,
+      region: [...EU_CONSENT_REGIONS],
+    })
+    expect(rest).toMatchObject({
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'denied',
+      personalization_storage: 'denied',
+    })
+    expect(rest).not.toHaveProperty('region')
+    expect(calls()).toContainEqual(['set', 'url_passthrough', true])
+    expect(calls()).toContainEqual(['set', 'ads_data_redaction', true])
   })
 
-  it('loads once after Accept, and withdraws consent and cookies on Decline', async () => {
+  it('loads Tag Manager on every visit, after the consent defaults', async () => {
     await startPage()
-    setChoice(true)
-    click('accept')
-    click('accept')
     expect(gtmScripts()).toHaveLength(1)
+    const layer = (window as unknown as { dataLayer: unknown[] }).dataLayer
+    const start = layer.findIndex((e) => e && typeof e === 'object' && 'gtm.start' in e)
+    const firstDefault = layer.findIndex(
+      (e) => e && typeof e === 'object' && (e as ArrayLike<unknown>)[1] === 'default'
+    )
+    expect(firstDefault).toBeGreaterThanOrEqual(0)
+    expect(start).toBeGreaterThan(firstDefault)
+  })
+
+  it('denies advertising everywhere for Global Privacy Control or a stored opt-out', async () => {
+    localStorage.setItem('ffc-sale-share-opt-out', 'true')
+    await startPage()
+    expect(defaults()[1][2]).toMatchObject({ ad_storage: 'denied', ad_user_data: 'denied' })
+    setChoice(true, true)
+    click('accept')
+    expect(updates().pop()![2]).toMatchObject({
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+    })
+  })
+
+  it('applies a stored Accept, and withdraws consent and cookies on Decline', async () => {
+    setChoice(true, true)
+    await startPage()
+    expect(updates()[0][2]).toMatchObject({ analytics_storage: 'granted', ad_storage: 'granted' })
 
     document.cookie = '_ga=GA1.1.1; path=/'
     document.cookie = '_ga_TEST=GS1; path=/'
     setChoice(false)
     click('decline')
-    const layer = (window as unknown as { dataLayer: ArrayLike<unknown>[] }).dataLayer
-    expect(Array.from(layer[layer.length - 1])).toEqual([
-      'consent',
-      'update',
-      { analytics_storage: 'denied' },
-    ])
+    expect(updates().pop()![2]).toMatchObject({
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+    })
     expect(document.cookie).not.toContain('_ga')
   })
 
@@ -119,17 +167,8 @@ describe('static page analytics loader', () => {
     a.click()
   }
 
-  it('sends no conversion events before consent', async () => {
+  it('turns donate, 4K, email and phone clicks into events', async () => {
     await startPage()
-    clickLink('https://secure.givelively.org/donate/x')
-    document.dispatchEvent(new CustomEvent('ffc:form-send', { detail: { form: 'sponsor' } }))
-    expect(layer() ?? []).toHaveLength(0)
-  })
-
-  it('turns donate, 4K, email and phone clicks into events after consent', async () => {
-    await startPage()
-    setChoice(true)
-    click('accept')
     clickLink(
       'https://secure.givelively.org/donate/central-pennsylvania-july-4th-inc?ref=1',
       ' Donate  now '
@@ -152,8 +191,6 @@ describe('static page analytics loader', () => {
 
   it('turns form sends into events without the answers', async () => {
     await startPage()
-    setChoice(true)
-    click('accept')
     for (const form of ['sponsor', 'volunteer', 'newsletter', 'other'])
       document.dispatchEvent(new CustomEvent('ffc:form-send', { detail: { form } }))
     expect(events()).toEqual([
@@ -167,8 +204,6 @@ describe('static page analytics loader', () => {
   it('marks a device as internal with ?internal=1 and clears it with ?internal=0', async () => {
     window.history.replaceState(null, '', '/?internal=1')
     await startPage()
-    setChoice(true)
-    click('accept')
     expect(layer()).toContainEqual({ traffic_type: 'internal' })
     // The page_view the Google tag sends on load only picks the flag up from a gtag set.
     expect(
