@@ -10,6 +10,8 @@ Changes from the live site:
 - the empty Visitors folder is gone (#49);
 - Volunteer is a plain link, Team becomes About, "Make it Happen" becomes
   Sponsor, Celebrations and Contact are added (#50).
+- Zeffy campaigns: VIP Viewing Tickets (Events), Become a Member (Sponsor)
+  and a Shop link (#124).
 
 It also links `_site-assets/ffc/menu.js`, which opens desktop dropdowns from
 the keyboard and closes menus with Escape.
@@ -26,7 +28,12 @@ import pathlib
 import re
 import sys
 
-DONATE = 'https://secure.givelively.org/donate/central-pennsylvania-july-4th-inc?ref=7f9f81fa-8d9e-4cbb-b3cc-e6f831a77d5f'
+# Zeffy campaign pages (#124). zeffy_donate.py adds the pop-up attribute to Donate.
+ZEFFY = 'https://www.zeffy.com/en-US/'
+DONATE = ZEFFY + 'donation-form/donate-to-make-4th-fest-happen'
+VIP = ZEFFY + 'ticketing/centennial-vip-fireworks-viewing-july-4--2027'
+MEMBERSHIP = ZEFFY + 'ticketing/friends-of-4th-fest-membership'
+SHOP = ZEFFY + 'ticketing/4th-fest-centennial-shop'
 
 # (title, folder id, [(label, path)]) for a dropdown; (title, path) for a link.
 MENU = [
@@ -39,6 +46,7 @@ MENU = [
             ('Car Show', 'firecracker-car-show/'),
             ('Celebrations', 'celebrations/'),
             ('4th Fest Fireworks', 'fireworks/'),
+            ('VIP Viewing Tickets', VIP),
             ('Photos', 'photos/'),
         ],
     ),
@@ -48,6 +56,7 @@ MENU = [
         'sponsor',
         [
             ('2027 Sponsorship Packages', 'sponsorship/'),
+            ('Become a Member', MEMBERSHIP),
             ('Proud American Fund', 'proud-american-fund/'),
         ],
     ),
@@ -59,6 +68,7 @@ MENU = [
             ('Contact', 'contact/'),
         ],
     ),
+    ('Shop', SHOP),
     ('Donate', DONATE),
 ]
 
@@ -152,7 +162,8 @@ def mobile_folders(prefix):
     return ''.join(out)
 
 
-DESKTOP_RE = re.compile(r'(<nav class="header-nav-list">)(.*?)(</nav>)', re.S)
+# a11y_fixes.py later adds aria-label to these <nav> tags, so allow attributes.
+DESKTOP_RE = re.compile(r'(<nav class="header-nav-list"[^>]*>)(.*?)(</nav>)', re.S)
 WRAPPER_RE = re.compile(
     r'(<div class="header-menu-nav-wrapper">)(.*?)(</div>\s*<div class="user-accounts-link header-menu-nav-item)',
     re.S,
@@ -162,14 +173,14 @@ FOLDERS_RE = re.compile(r'(<div data-folder="/[^"]+" class="header-menu-nav-fold
 
 def fix_page(page, base):
     text = page.read_text(encoding='utf-8')
-    if '<nav class="header-nav-list">' not in text:
+    if '<nav class="header-nav-list"' not in text:
         return False
     depth = len(page.relative_to(base).parts) - 1
     prefix = '../' * depth if depth else './'
     new, n1 = DESKTOP_RE.subn(lambda m: m.group(1) + '\n' + desktop(prefix) + m.group(3), text)
     new, n2 = WRAPPER_RE.subn(lambda m: m.group(1) + '\n' + mobile_root(prefix) + m.group(3), new, count=1)
     # The phone menu's sub-folders follow the root folder and end at </nav>.
-    start = new.find('<nav class="header-menu-nav-list">')
+    start = new.find('<nav class="header-menu-nav-list"')
     head, tail = new[:start], new[start:]
     tail, n3 = FOLDERS_RE.subn(lambda m: mobile_folders(prefix) + '\n' + m.group(2), tail, count=1)
     new = head + tail

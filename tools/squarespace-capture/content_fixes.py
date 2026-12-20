@@ -29,7 +29,7 @@ EVENTS = [
     ('Freedom Rising Parade', 'parade/'),
     ('Cruise-in Car Show', 'firecracker-car-show/'),
     ('Celebrations', 'celebrations/'),
-    ('VIP Viewing', 'sponsorship/'),
+    ('VIP Viewing', 'sponsorship/'),  # zeffy_campaigns.py points this at the VIP ticket page
     ('Fireworks', 'fireworks/'),
 ]
 EVENT_TEXT = ' • '.join(name for name, _ in EVENTS)
