@@ -130,7 +130,7 @@ export default function CookiePolicy() {
                 </thead>
                 <tbody>
                   <tr className="border-b">
-                    <td className="py-2 pr-4 font-mono text-[#666]">Give Lively</td>
+                    <td className="py-2 pr-4 font-mono text-[#666]">Zeffy</td>
                     <td className="py-2 pr-4 text-[#666]">Donations</td>
                     <td className="py-2 text-[#666]">When you click a donate button</td>
                   </tr>
@@ -143,14 +143,14 @@ export default function CookiePolicy() {
               </table>
             </div>
             <p className="text-xs mt-1 text-gray-600">
-              Give Lively Privacy:{' '}
+              Zeffy Privacy:{' '}
               <a
-                href="https://www.givelively.org/privacy"
+                href="https://support.zeffy.com/privacy-policy-6d7zh"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 underline"
               >
-                https://www.givelively.org/privacy
+                https://support.zeffy.com/privacy-policy-6d7zh
               </a>
             </p>
             <p className="text-xs mt-1 text-gray-600">

@@ -219,8 +219,7 @@ export const siteConfig: SiteConfig = {
   mission:
     'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA! Enjoy spectacular fireworks, live music, family activities, and more.',
   // Empty = the footer's Donate / Volunteer links email contactEmail instead.
-  donationUrl:
-    'https://secure.givelively.org/donate/central-pennsylvania-july-4th-inc?ref=7f9f81fa-8d9e-4cbb-b3cc-e6f831a77d5f',
+  donationUrl: 'https://www.zeffy.com/en-US/donation-form/donate-to-make-4th-fest-happen',
   volunteerUrl: '',
   description:
     'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA! Enjoy spectacular fireworks, live music, family activities, and more.',
