@@ -1,14 +1,23 @@
 #!/usr/bin/env node
 /**
- * Load Google Tag Manager on the cloned static pages, after consent only.
+ * Load Google Tag Manager on the cloned static pages, with FFC's regional
+ * Google Consent Mode v2 defaults (same model as src/lib/consent-mode.ts).
  *
  * The pages cloned from Squarespace are plain HTML in public/, so the React
  * layout's Tag Manager component never runs on them. They do carry the FFC
  * cookie notice, which stores the visitor's choice in the `cookie-consent`
  * cookie. This step runs after `next build` and adds a loader to every page in
- * out/ that has the notice. The loader requests nothing from Google until the
- * visitor accepts, keeps all advertising signals denied, and clears the
- * Analytics cookies when an earlier Accept is changed to Decline.
+ * out/ that has the notice.
+ *
+ * Consent, as Google's EU User Consent Policy and US state law require and no
+ * more: in the EEA, the UK and Switzerland every storage type is denied until
+ * the visitor accepts (Google picks the regional default from the visitor's
+ * IP, and the tag sends only cookieless pings). Everywhere else analytics is
+ * granted from the first page view. Advertising storage is granted outside
+ * those regions too, unless the browser sends Global Privacy Control or the
+ * visitor stored the FFC sale/share opt-out; ad personalisation stays denied.
+ * A stored Accept or Decline is applied as a `consent update`, and Decline
+ * clears the Analytics cookies.
  *
  * Once Tag Manager is loaded, the loader also sends the site's conversion
  * events to the data layer (the container turns them into GA4 events):
@@ -46,16 +55,67 @@ export function readGtmId(source) {
   return id
 }
 
+/**
+ * ISO 3166 regions where Google's EU User Consent Policy requires opt-in:
+ * EU 27, the other EEA states (IS, LI, NO), the UK and Switzerland. Same list
+ * as EU_CONSENT_REGIONS in src/lib/consent-mode.ts (a test keeps them equal).
+ */
+export const EU_CONSENT_REGIONS = [
+  'AT',
+  'BE',
+  'BG',
+  'HR',
+  'CY',
+  'CZ',
+  'DK',
+  'EE',
+  'FI',
+  'FR',
+  'DE',
+  'GR',
+  'HU',
+  'IE',
+  'IT',
+  'LV',
+  'LT',
+  'LU',
+  'MT',
+  'NL',
+  'PL',
+  'PT',
+  'RO',
+  'SK',
+  'SI',
+  'ES',
+  'SE',
+  'IS',
+  'LI',
+  'NO',
+  'GB',
+  'CH',
+]
+export const SALE_SHARE_OPT_OUT_KEY = 'ffc-sale-share-opt-out'
+export const WAIT_FOR_UPDATE_MS = 500
+
 /** The loader's JavaScript for one container id. */
 export function loaderCode(id) {
   return `(function(){
-var loaded=false;
 window.dataLayer=window.dataLayer||[];
 function gtag(){window.dataLayer.push(arguments);}
-function allowed(){
+var adsDenied=false;
+try{
+if(navigator.globalPrivacyControl===true)adsDenied=true;
+if(localStorage.getItem('${SALE_SHARE_OPT_OUT_KEY}')==='true')adsDenied=true;
+}catch(e){}
+window.__ffcSaleShareOptOut=adsDenied;
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',personalization_storage:'denied',security_storage:'granted',wait_for_update:${WAIT_FOR_UPDATE_MS},region:${JSON.stringify(EU_CONSENT_REGIONS)}});
+gtag('consent','default',{ad_storage:adsDenied?'denied':'granted',ad_user_data:adsDenied?'denied':'granted',ad_personalization:'denied',analytics_storage:'granted',functionality_storage:'granted',personalization_storage:'denied',security_storage:'granted',wait_for_update:${WAIT_FOR_UPDATE_MS}});
+gtag('set','url_passthrough',true);
+gtag('set','ads_data_redaction',true);
+function choice(){
 var m=document.cookie.match(/(?:^|;\\s*)cookie-consent=([^;]*)/);
-if(!m)return false;
-try{return JSON.parse(decodeURIComponent(m[1])).analytics===true;}catch(e){return false;}
+if(!m)return null;
+try{return JSON.parse(decodeURIComponent(m[1]));}catch(e){return null;}
 }
 function internal(){
 try{
@@ -65,9 +125,8 @@ if(q==='0')localStorage.removeItem('ffc-internal');
 return localStorage.getItem('ffc-internal')==='1';
 }catch(e){return false;}
 }
-var isInternal=internal();
+if(internal()){window.dataLayer.push({traffic_type:'internal'});gtag('set',{traffic_type:'internal'});}
 function track(name,data){
-if(!loaded||!allowed())return;
 var o={event:name};
 for(var k in data)o[k]=data[k];
 window.dataLayer.push(o);
@@ -86,27 +145,18 @@ return null;
 }
 var FORMS={sponsor:'sponsor_form_send',volunteer:'volunteer_form_send',newsletter:'newsletter_signup'};
 function apply(){
-var ok=allowed();
-if(!loaded){
-if(!ok)return;
-loaded=true;
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
-if(isInternal){window.dataLayer.push({traffic_type:'internal'});gtag('set',{traffic_type:'internal'});}
-window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-var s=document.createElement('script');
-s.async=true;
-s.src='https://www.googletagmanager.com/gtm.js?id=${id}';
-document.head.appendChild(s);
-return;
-}
-gtag('consent','update',{analytics_storage:ok?'granted':'denied'});
-if(!ok)clearCookies();
+var c=choice();
+if(!c)return;
+var a=c.analytics===true?'granted':'denied';
+var ads=c.marketing===true&&!adsDenied?'granted':'denied';
+gtag('consent','update',{analytics_storage:a,ad_storage:ads,ad_user_data:ads,ad_personalization:'denied',personalization_storage:'denied',functionality_storage:c.functional===true?'granted':'denied',security_storage:'granted'});
+if(a==='denied')clearCookies();
 }
 function clearCookies(){
 var host=location.hostname.split('.');
 document.cookie.split(';').forEach(function(c){
 var n=c.split('=')[0].trim();
-if(n!=='_ga'&&n.indexOf('_ga_')!==0)return;
+if(n!=='_ga'&&n.indexOf('_ga_')!==0&&n!=='_gcl_au')return;
 document.cookie=n+'=; path=/; max-age=0';
 for(var i=0;i<host.length-1;i++)document.cookie=n+'=; path=/; max-age=0; domain='+host.slice(i).join('.');
 });
@@ -123,6 +173,11 @@ var type=(e.detail&&e.detail.form)||'other';
 track(FORMS[type]||'form_send',{form_type:type});
 });
 apply();
+window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+var s=document.createElement('script');
+s.async=true;
+s.src='https://www.googletagmanager.com/gtm.js?id=${id}';
+document.head.appendChild(s);
 })();`
 }
 
