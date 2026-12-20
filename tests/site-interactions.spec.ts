@@ -32,6 +32,32 @@ test('old 2027 sponsorship address sends visitors to /sponsorship/', async ({ pa
   await expect(page).toHaveURL(/\/sponsorship\/$/)
 })
 
+// Old Squarespace addresses that still got traffic in 2024-26 (#129).
+const OLD_ADDRESSES: [string, RegExp][] = [
+  ['/events-schedule/', /\/$/],
+  ['/events-schedule/zip-line/', /\/celebrations\/$/],
+  ['/faq/', /\/$/],
+  ['/store/p/first-annual-firecracker-car-show/', /\/firecracker-car-show\/$/],
+]
+
+for (const [from, to] of OLD_ADDRESSES) {
+  test(`old address ${from} redirects`, async ({ page }) => {
+    await page.goto(from)
+    await expect(page).toHaveURL(to)
+    await expect(page.locator('#ffc-cookie-notice')).toHaveCount(1)
+  })
+}
+
+test('home page describes the charity and the July 4, 2027 event for search engines', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const raw = await page.locator('script#ffc-jsonld').textContent()
+  const graph = JSON.parse(raw ?? '{}')['@graph'] as { '@type': string; startDate?: string }[]
+  expect(graph.map((g) => g['@type'])).toEqual(['NGO', 'WebSite', 'Event'])
+  expect(graph[2].startDate).toBe('2027-07-04')
+})
+
 const ZEFFY_LINKS: [string, string][] = [
   ['/firecracker-car-show/', '2027-centennial-cruise-in-car-show'],
   ['/fireworks/', 'centennial-vip-fireworks-viewing-july-4--2027'],

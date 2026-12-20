@@ -37,7 +37,76 @@ REDIRECTS = {
     '2027-sponsorship-packages': 'sponsorship',
     'privacy-policy-2024': 'privacy-policy',
     '-gallery': 'photos',
+    # Old Squarespace pages that 404 today but still got traffic in 2024-26
+    # (Squarespace Analytics in the Dec 19 2026 backup, issue #129).
+    'events-schedule': '',
+    'maps': '',
+    'dayof': '',
+    'faq': '',
+    'faqs': '',
+    'about': 'board-committees',
+    'about-4': 'fireworks',
+    'costs-by-the-minute': 'fireworks',
+    'vendors': 'celebrations',
+    '2024-gallery': 'photos',
+    'firecracker-car-show-1': 'firecracker-car-show',
+    'car-show-registration': 'firecracker-car-show',
+    '2024-sponsorship-packages': 'sponsorship',
+    '2025-sponsorship-packages': 'sponsorship',
+    'store': 'sponsorship',
+    'contact-us': 'contact',
+    'volunteer': 'volunteer-opportunities',
 }
+
+# 2024 event-schedule entries, each sent to the page about that part of the day.
+_SCHEDULE = {
+    'fireworks': 'fireworks',
+    'medlar-field-opens': 'fireworks',
+    'porter-jordan-lots-open': 'fireworks',
+    'community-baseball-game': 'fireworks',
+    'parade-start': 'parade',
+    'car-show': 'firecracker-car-show',
+    'car-show-registration': 'firecracker-car-show',
+    'car-show-winner-announcements': 'firecracker-car-show',
+    '5th-inning-winning-car-cruise': 'firecracker-car-show',
+    '4k-registration': 'firecracker-4k',
+    '4k-race': 'firecracker-4k',
+    'vendors-open': 'celebrations',
+    'zip-line': 'celebrations',
+    'kids-kingdom-opens': 'celebrations',
+    'honey-pump': 'celebrations',
+    'caryn-dixon': 'celebrations',
+    'free-hot-dogs': 'celebrations',
+    'derby-bout': 'celebrations',
+    'birthday-cake': 'celebrations',
+    'lumberjack-demo': 'celebrations',
+    'lumberjack-demo-1': 'celebrations',
+    'bmx-show': 'celebrations',
+    'bmx-show-1': 'celebrations',
+    'band': 'celebrations',
+    'ady-martinez': 'celebrations',
+}
+REDIRECTS.update({f'events-schedule/{k}': v for k, v in _SCHEDULE.items()})
+
+# 2024 Squarespace store (sponsorship products and car show tickets).
+_STORE = {
+    'car-show': 'firecracker-car-show',
+    'p/first-annual-firecracker-car-show': 'firecracker-car-show',
+    '4th-fest-sponsorship': 'sponsorship',
+    'firecracker-4k-sponsorship': 'sponsorship',
+    'community-celebrations-sponsor': 'sponsorship',
+    'p/star-o-fthe-show': 'sponsorship',
+    'p/community-1000-sponsor': 'sponsorship',
+    'p/community-1000-sponsor-7khx8': 'sponsorship',
+    'p/youre-a-grand-old-flag-corporate-package': 'sponsorship',
+    'p/america-the-beautiful': 'sponsorship',
+    'p/stars-stripes-forever': 'sponsorship',
+    'p/firecracker-4k-500-sponsor': 'sponsorship',
+    'p/firecracker-4k-1000-sponsor': 'sponsorship',
+    'p/firecracker-4k-2500-sponsor': 'sponsorship',
+    'p/firecracker-4k-2500-sponsor-p5gdc': 'sponsorship',
+}
+REDIRECTS.update({f'store/{k}': v for k, v in _STORE.items()})
 
 # Links on the copied pages that should skip the redirect.
 LINK_REWRITES = {
@@ -50,9 +119,9 @@ LINK_REWRITES = {
 STUB_MARKER = '<!-- ffc-redirect -->'
 
 
-def stub(target: str) -> str:
-    # The stub lives one folder deep (public/<old>/index.html).
-    url = html.escape('../' + (target + '/' if target else ''), quote=True)
+def stub(target: str, depth: int = 1) -> str:
+    # The stub lives `depth` folders deep (public/<old>/index.html).
+    url = html.escape('../' * depth + (target + '/' if target else ''), quote=True)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">\n'
         f'{STUB_MARKER}\n'
@@ -103,11 +172,16 @@ def main(root: str) -> int:
     rename_gallery(base)
     for old, target in REDIRECTS.items():
         folder = base / old
-        folder.mkdir(exist_ok=True)
+        folder.mkdir(parents=True, exist_ok=True)
         page = folder / 'index.html'
-        if page.exists() and STUB_MARKER in page.read_text(encoding='utf-8'):
-            continue
-        page.write_text(stub(target), encoding='utf-8', newline='')
+        depth = old.count('/') + 1
+        if page.exists():
+            text = page.read_text(encoding='utf-8')
+            if STUB_MARKER not in text:
+                raise SystemExit(f'{page} is a real page, not a redirect')
+            if stub(target, depth).split(STUB_MARKER)[1] in text:
+                continue
+        page.write_text(stub(target, depth), encoding='utf-8', newline='')
     print(f'{len(REDIRECTS)} redirect page(s); links updated on {rewrite_links(base)} page(s)')
     return 0
 
