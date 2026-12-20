@@ -1,0 +1,50 @@
+name: Google - Weekly Report (read only)
+
+# Weekly summary of 4th Fest's Workspace sign-in safety, website visitors and
+# Google Search results (#91, #101). Keyless and read only. The report is in
+# the run's summary. This repo is public, so it shows counts only.
+
+on:
+  schedule:
+    - cron: '0 13 * * 1' # Mondays, 8 AM Eastern (9 AM in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Weekly report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: google-prod-read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Sign in to Google (keyless)
+        id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: centralpa4thfest-api-prod
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Build the report
+        env:
+          GOOGLE_AUTH_TOKEN: ${{ steps.auth.outputs.auth_token }}
+          GCP_SA: ${{ vars.GCP_SA }}
+          GCP_SA_GA: ${{ vars.GCP_SA_GA }}
+          GWS_CUSTOMER_ID: ${{ vars.GWS_CUSTOMER_ID }}
+          GWS_ADMIN_SUBJECT: ${{ vars.GWS_ADMIN_SUBJECT }}
+          GA4_PROPERTY: ${{ vars.GA4_PROPERTY }}
+          GSC_SITE: sc-domain:centralpa4thfest.org
+        run: node scripts/google-weekly-report.mjs
