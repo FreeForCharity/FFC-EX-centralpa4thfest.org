@@ -107,3 +107,52 @@ section[data-section-theme=''] .newsletter-form-header-description p {
   margin: 0 auto;
   border: 0;
 }
+
+/* Scrolling title (squarespace-static.js replaces the Squarespace drawing). */
+.Marquee .ffc-marquee {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  white-space: nowrap;
+}
+.ffc-marquee-track {
+  display: inline-flex;
+  animation: ffc-marquee linear infinite;
+  animation-duration: 20s;
+}
+.ffc-marquee-track--right {
+  animation-direction: reverse;
+}
+.ffc-marquee-group {
+  display: inline-flex;
+}
+.ffc-marquee-item {
+  padding: 0 calc(var(--marquee-item-spacing, 0.4em) / 2);
+}
+@keyframes ffc-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ffc-marquee-track {
+    animation: none;
+  }
+}
+
+/* Phone layout without the fixed grid rows (squarespace-static.js). */
+@media (max-width: 767px) {
+  .fluid-engine.ffc-stacked {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 24px;
+  }
+  .fluid-engine.ffc-stacked > .fe-block {
+    grid-area: auto !important;
+    max-width: 100%;
+  }
+}
