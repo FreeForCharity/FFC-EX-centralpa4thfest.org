@@ -50,8 +50,9 @@ function findChromiumExecutable(): string | undefined {
 export default defineConfig({
   testDir: './tests',
   // The template's home-page specs were parked when the live site was copied
-  // in; clone-smoke covers every copied page and the FFC policy pages.
-  testMatch: ['clone-smoke.spec.ts'],
+  // in; clone-smoke covers every copied page and the FFC policy pages, and
+  // site-interactions covers the parts that need FFC's own scripts.
+  testMatch: ['clone-smoke.spec.ts', 'site-interactions.spec.ts'],
   // Run tests in parallel for better performance
   fullyParallel: true,
   // Fail the build on CI if you accidentally left test.only in the source code
