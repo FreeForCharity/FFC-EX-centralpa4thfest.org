@@ -33,6 +33,9 @@
  * `?internal=1` (`?internal=0` undoes it). The flag lives in localStorage and
  * sets `traffic_type: internal` on every hit (a gtag `set`, so the automatic
  * page_view carries it too), which GA4's internal-traffic filter drops.
+ * Automated browsers (navigator.webdriver: Playwright, Lighthouse and other
+ * CI runs) and pages served from localhost are marked internal the same way,
+ * so test runs on GitHub's cloud runners do not show up as real visitors.
  *
  * The container id is read from src/lib/analytics.config.ts, so there is one
  * place to change it. An empty id means "no container yet": nothing is added.
@@ -122,7 +125,15 @@ try{
 var q=new URLSearchParams(location.search).get('internal');
 if(q==='1')localStorage.setItem('ffc-internal','1');
 if(q==='0')localStorage.removeItem('ffc-internal');
-return localStorage.getItem('ffc-internal')==='1';
+if(localStorage.getItem('ffc-internal')==='1')return true;
+}catch(e){}
+return automated();
+}
+function automated(){
+try{
+if(navigator.webdriver===true)return true;
+var h=location.hostname;
+return h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='::1';
 }catch(e){return false;}
 }
 if(internal()){window.dataLayer.push({traffic_type:'internal'});gtag('set',{traffic_type:'internal'});}

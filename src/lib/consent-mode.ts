@@ -197,6 +197,16 @@ export const EU_CONSENT_REGIONS = [
 export const CONSENT_WAIT_FOR_UPDATE_MS = 500
 
 /**
+ * localStorage key that marks a device as internal (board members set it by
+ * opening a static page with `?internal=1`; see scripts/ffc-inject-analytics.mjs).
+ * The bootstrap below also treats automated browsers (`navigator.webdriver`,
+ * which Playwright and Lighthouse set) and localhost as internal, and sets
+ * `traffic_type: internal`, which GA4's internal-traffic filter drops. Without
+ * this, every CI run on GitHub's cloud runners was counted as a real visitor.
+ */
+export const INTERNAL_TRAFFIC_KEY = 'ffc-internal'
+
+/**
  * The inline bootstrap that must execute BEFORE any Google tag loads.
  *
  * Emitted into <head> in the root layout, above <GoogleTagManager />. TWO
@@ -257,6 +267,17 @@ gtag('consent', 'default', {
 });
 gtag('set', 'url_passthrough', true);
 gtag('set', 'ads_data_redaction', true);
+try {
+  var ffcHost = location.hostname;
+  if (
+    localStorage.getItem(${JSON.stringify(INTERNAL_TRAFFIC_KEY)}) === '1' ||
+    navigator.webdriver === true ||
+    ffcHost === 'localhost' || ffcHost === '127.0.0.1' || ffcHost === '[::1]' || ffcHost === '::1'
+  ) {
+    dataLayer.push({ 'traffic_type': 'internal' });
+    gtag('set', { 'traffic_type': 'internal' });
+  }
+} catch (e) {}
 `.trim()
 
 /** The consent categories the cookie banner exposes. */
