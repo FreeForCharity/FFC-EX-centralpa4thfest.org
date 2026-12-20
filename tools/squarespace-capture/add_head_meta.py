@@ -26,7 +26,8 @@ CSP = '; '.join(
         "default-src 'self'",
         "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com "
         'https://www.google-analytics.com https://*.google-analytics.com '
-        'https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms',
+        'https://connect.facebook.net https://www.clarity.ms https://*.clarity.ms '
+        'https://zeffy-scripts.s3.ca-central-1.amazonaws.com',
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data:",
@@ -35,7 +36,7 @@ CSP = '; '.join(
         'https://stats.g.doubleclick.net https://connect.facebook.net '
         'https://www.facebook.com https://www.clarity.ms https://*.clarity.ms',
         'frame-src https://www.googletagmanager.com https://www.youtube.com '
-        'https://www.youtube-nocookie.com',
+        'https://www.youtube-nocookie.com https://www.zeffy.com',
         "media-src 'self' blob: https:",
         "object-src 'none'",
         "base-uri 'self'",

@@ -47,9 +47,11 @@
 // interest) posted to Squarespace's servers, which a static copy does not have,
 // so submitting one returned "405 Not Allowed". Until the forms move to a real
 // service (issue #21), a submit is stopped here and the visitor gets an email
-// link that carries what they typed.
+// link that carries what they typed. The newsletter form sends visitors to
+// the Zeffy email sign-up form instead.
 (function () {
   var EMAIL = 'centralpa4thfest@gmail.com';
+  var SIGNUP_URL = 'https://www.zeffy.com/en-US/newsletter-form/get-central-pa-4th-fest-news-by-email';
   function labelFor(el) {
     var item = el.closest('.form-item');
     var t = item && item.querySelector('label.title, legend, .title');
@@ -93,6 +95,18 @@
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
         note(form, 'Please enter a valid email address.');
         email.focus();
+        return;
+      }
+      // Newsletter sign-ups now go to the 4th Fest Zeffy sign-up form (issue #62).
+      if (newsletter) {
+        document.dispatchEvent(new CustomEvent('ffc:form-send', { detail: { form: 'newsletter' } }));
+        window.open(SIGNUP_URL, '_blank', 'noopener');
+        note(
+          form,
+          'Our email sign-up form opens in a new tab. If it did not, <a href="' +
+            SIGNUP_URL +
+            '" target="_blank" rel="noopener" style="text-decoration:underline">open the sign-up form here</a>.'
+        );
         return;
       }
       // Tell the analytics loader (it only passes this on after consent).
