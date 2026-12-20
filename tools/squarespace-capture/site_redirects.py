@@ -34,6 +34,7 @@ REDIRECTS = {
     'about-2': 'board-committees',
     'new-dropdown': 'sponsorship',
     '2026-sponsorship-packages': 'sponsorship',
+    '2027-sponsorship-packages': 'sponsorship',
     'privacy-policy-2024': 'privacy-policy',
     '-gallery': 'photos',
 }

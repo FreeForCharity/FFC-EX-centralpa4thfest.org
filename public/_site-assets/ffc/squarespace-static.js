@@ -305,3 +305,22 @@
     t = setTimeout(all, 100);
   });
 })();
+
+// Added by FFC: FAQ dropdowns (accordion blocks on the Firecracker 4K and car
+// show pages). Squarespace's accordion script does not run on the static copy,
+// so without this the answers never open. Toggles the same class and
+// aria-expanded value Squarespace's script sets.
+(function () {
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.accordion-item__click-target');
+    if (!btn) return;
+    var dd = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!dd) return;
+    e.preventDefault();
+    var open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    dd.classList.toggle('accordion-item__dropdown--open', open);
+    var item = btn.closest('.accordion-item');
+    if (item) item.classList.toggle('accordion-item--expanded', open);
+  });
+})();
