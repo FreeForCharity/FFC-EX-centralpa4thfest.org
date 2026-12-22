@@ -382,6 +382,14 @@ const Footer: React.FC = () => {
           >
             {siteConfig.supportedBy.name}
           </Link>
+          {' | '}
+          <a
+            href="https://github.com/FreeForCharity/FFC-EX-centralpa4thfest.org#manage-this-site"
+            rel="noopener"
+            className="underline text-[#2EA3F2] hover:text-[#2EA3F2] transition-colors"
+          >
+            Manage this site
+          </a>
           {siteConfig.parentOrg && (
             <>
               {' | A project of '}
