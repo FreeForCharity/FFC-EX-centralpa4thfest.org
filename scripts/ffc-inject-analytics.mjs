@@ -26,13 +26,25 @@
  *
  * Once Tag Manager is loaded, the loader also sends the site's conversion
  * events to the data layer (the container turns them into GA4 events):
- *   donate_click        link to Give Lively or Zeffy
- *   register_4k_click   link to RunSignup (Firecracker 4K)
+ *   donate_click        Give Lively, or a Zeffy donation or peer-to-peer form
+ *   shop_click / vip_ticket_click / membership_click / sponsor_click /
+ *   vendor_click / car_show_click / auction_click
+ *                       a Zeffy ticketing form, named by the words in its
+ *                       address (ZEFFY_KINDS); ticket_click when none match
+ *   register_4k_click   Firecracker 4K registration on RunSignup
+ *   volunteer_click     the volunteer Google Form, or the 4K volunteer sign-up
+ *                       on RunSignup
  *   email_click         mailto: link (address only, never the prefilled body)
  *   phone_click         tel: link
  *   sponsor_form_send / volunteer_form_send / newsletter_signup / form_send
  *                       a form that passed its checks (squarespace-static.js
  *                       fires `ffc:form-send`); no answers are sent
+ * Other Zeffy, RunSignup and Google links (privacy pages, the survey) send
+ * nothing. Nor does the Zeffy newsletter link, because the newsletter box has
+ * already sent newsletter_signup by the time that link is shown.
+ *
+ * Tag Manager only passes on event names its trigger lists, so a new name here
+ * needs adding there (container GTM-KF4SCM6B) before GA4 can show it.
  *
  * Board members mark a device as internal by opening any page with
  * `?internal=1` (`?internal=0` undoes it). The flag lives in localStorage and
@@ -103,6 +115,23 @@ export const SALE_SHARE_OPT_OUT_KEY = 'ffc-sale-share-opt-out'
 export const OPT_OUT_LINK_ID = 'ffc-sale-share-link'
 export const WAIT_FOR_UPDATE_MS = 500
 
+/** The volunteer Google Form. Other Google Forms (the survey) are not sign-ups. */
+export const VOLUNTEER_FORM_ID = '1FAIpQLSe4so_CR6y1BMqJUdJ-Yk7PZYeCFxqp4Mt2l2BQ_uqR99qfPQ'
+
+/**
+ * Zeffy sells everything through "ticketing" forms, so the words in the form's
+ * address say what the link is for. First match wins; whole words only.
+ */
+export const ZEFFY_KINDS = [
+  ['shop', 'shop_click'],
+  ['vip', 'vip_ticket_click'],
+  ['membership', 'membership_click'],
+  ['sponsor', 'sponsor_click'],
+  ['vendor', 'vendor_click'],
+  ['car-show', 'car_show_click'],
+  ['auction', 'auction_click'],
+]
+
 /** The loader's JavaScript for one container id. */
 export function loaderCode(id) {
   return `(function(){
@@ -145,9 +174,22 @@ if(scheme==='mailto')return['email_click',{link_url:href.split('?')[0],link_text
 if(scheme==='tel')return['phone_click',{link_url:href.split('?')[0],link_text:text}];
 var host=(a.hostname||'').toLowerCase();
 function on(d){return host===d||host.slice(-d.length-1)==='.'+d;}
-if(on('givelively.org')||on('zeffy.com'))return['donate_click',{link_url:a.href,link_text:text}];
-if(on('runsignup.com'))return['register_4k_click',{link_url:a.href,link_text:text}];
-return null;
+var path=(a.pathname||'').split('/');
+var name=null;
+if(on('givelively.org'))name='donate_click';
+else if(on('zeffy.com'))name=zeffyEvent(path);
+else if(on('runsignup.com')&&path[1]==='Race')name=path[2]==='Volunteer'?'volunteer_click':'register_4k_click';
+else if(host==='docs.google.com'&&path.indexOf('${VOLUNTEER_FORM_ID}')!==-1)name='volunteer_click';
+return name&&[name,{link_url:a.href,link_text:text}];
+}
+var ZEFFY_KINDS=${JSON.stringify(ZEFFY_KINDS)};
+function zeffyEvent(path){
+if(path.indexOf('donation-form')!==-1||path.indexOf('peer-to-peer')!==-1)return'donate_click';
+var at=path.indexOf('ticketing');
+if(at===-1)return null;
+var slug='-'+(path[at+1]||'')+'-';
+for(var i=0;i<ZEFFY_KINDS.length;i++)if(slug.indexOf('-'+ZEFFY_KINDS[i][0]+'-')!==-1)return ZEFFY_KINDS[i][1];
+return'ticket_click';
 }
 var FORMS={sponsor:'sponsor_form_send',volunteer:'volunteer_form_send',newsletter:'newsletter_signup'};
 var AD_COOKIES=/^(_gcl_.*|_gac_.*|_fbp|fr)$/;

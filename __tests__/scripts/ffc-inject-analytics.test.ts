@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { GTM_ID } from '@/lib/analytics.config'
 
@@ -212,6 +212,62 @@ describe('static page analytics loader', () => {
     ])
     expect(events()[0].link_text).toBe('Donate now')
     expect(events()[3].link_url).toBe('mailto:info@centralpa4thfest.org')
+  })
+
+  const ZEFFY = 'https://www.zeffy.com/en-US'
+  const RUNSIGNUP = 'https://runsignup.com/Race'
+  const FORMS = 'https://docs.google.com/forms/d/e'
+  const VOLUNTEER_FORM = `${FORMS}/1FAIpQLSe4so_CR6y1BMqJUdJ-Yk7PZYeCFxqp4Mt2l2BQ_uqR99qfPQ/viewform`
+
+  it.each([
+    [`${ZEFFY}/donation-form/donate-to-make-4th-fest-happen`, 'donate_click'],
+    ['https://www.zeffy.com/embed/donation-form/x?modal=true', 'donate_click'],
+    [`${ZEFFY}/peer-to-peer/100-for-100-light-up-the-centennial`, 'donate_click'],
+    [`${ZEFFY}/ticketing/4th-fest-centennial-shop`, 'shop_click'],
+    [`${ZEFFY}/ticketing/centennial-vip-fireworks-viewing-july-4--2027`, 'vip_ticket_click'],
+    [`${ZEFFY}/ticketing/friends-of-4th-fest-membership`, 'membership_click'],
+    [`${ZEFFY}/ticketing/sponsor-the-2027-centennial-4th-fest`, 'sponsor_click'],
+    [`${ZEFFY}/ticketing/2027-vendor-and-food-booths`, 'vendor_click'],
+    [`${ZEFFY}/ticketing/2027-centennial-cruise-in-car-show`, 'car_show_click'],
+    [`${ZEFFY}/ticketing/centennial-online-auction`, 'auction_click'],
+    [`${ZEFFY}/ticketing/craft-workshop`, 'ticket_click'],
+    [`${RUNSIGNUP}/PA/UniversityPark/Firecracker4K4thFest`, 'register_4k_click'],
+    [`${RUNSIGNUP}/Volunteer/PA/UniversityPark/Firecracker4K4thFest`, 'volunteer_click'],
+    [VOLUNTEER_FORM, 'volunteer_click'],
+  ])('counts %s as %s', async (href, event) => {
+    await startPage()
+    clickLink(href)
+    expect(events()).toEqual([{ event, link_url: href, link_text: 'Go' }])
+  })
+
+  it.each([
+    'https://support.zeffy.com/privacy-policy-6d7zh',
+    'https://runsignup.com/Privacy',
+    `${ZEFFY}/newsletter-form/get-central-pa-4th-fest-news-by-email`,
+    `${FORMS}/some-other-form/viewform`,
+  ])('does not count %s', async (href) => {
+    await startPage()
+    clickLink(href)
+    expect(events()).toEqual([])
+  })
+
+  it('names every sign-up, ticket and donation link on the site', async () => {
+    const pub = join(process.cwd(), 'public')
+    const hrefs = new Set<string>()
+    for (const name of readdirSync(pub, { recursive: true }).map(String)) {
+      // The survey address is a bare redirect without the loader.
+      if (!name.endsWith('.html') || /^survey[\\/]/.test(name)) continue
+      const html = readFileSync(join(pub, name), 'utf8')
+      for (const [, href] of html.matchAll(
+        /href="(https:\/\/(?:www\.zeffy\.com\/|runsignup\.com\/Race\/|docs\.google\.com\/forms\/)[^"]*)"/g
+      ))
+        hrefs.add(href)
+    }
+    expect(hrefs).toContain(VOLUNTEER_FORM)
+    await startPage()
+    for (const href of hrefs) clickLink(href)
+    const named = events().filter((e) => e.event !== 'ticket_click')
+    expect(new Set(named.map((e) => e.link_url))).toEqual(hrefs)
   })
 
   it('turns form sends into events without the answers', async () => {
