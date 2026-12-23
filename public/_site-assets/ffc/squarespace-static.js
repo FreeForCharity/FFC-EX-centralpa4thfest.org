@@ -289,6 +289,14 @@
   else fit();
   window.addEventListener('load', fit);
   window.addEventListener('resize', soon);
+  // A section also grows when its fonts arrive, a FAQ answer opens or a form
+  // message appears, with the window staying the same size.
+  if (window.ResizeObserver) {
+    var watch = new ResizeObserver(soon);
+    document.querySelectorAll('section.has-section-divider').forEach(function (sec) {
+      watch.observe(sec);
+    });
+  }
 })();
 
 // Gallery reels (Photos page): Squarespace's own reel script does not run on

@@ -115,6 +115,25 @@ test('newsletter form says what to fix, right by the email box', async ({ page }
   await expect(note).toHaveText('Please enter a valid email address.')
 })
 
+test('a printed page has dark text and the FAQ answers', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' })
+  await page.goto('/sponsorship/')
+  await expect(page.getByRole('heading', { name: 'Become a Sponsor' })).toHaveCSS(
+    'color',
+    'rgb(0, 0, 0)'
+  )
+  await page.goto('/firecracker-4k/')
+  await expect(page.getByText('All proceeds from the race')).toBeVisible()
+})
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the FAQ answers are shown', async ({ page }) => {
+    await page.goto('/firecracker-4k/')
+    await expect(page.getByText('All proceeds from the race')).toBeVisible()
+  })
+})
+
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')
   for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {
