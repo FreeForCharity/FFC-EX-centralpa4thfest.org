@@ -251,8 +251,9 @@
           path.setAttribute('data-ffc-d', orig);
         }
         // The stroke path starts with an off-canvas marker (M-100,...) that is
-        // not part of the wave; keep it as it is.
-        var cut = orig.indexOf('M-1,');
+        // not part of the wave; keep it as it is. The wave itself starts at -1
+        // or, on some pages, a hair further out (M-1.006,...).
+        var cut = orig.search(/M-1(\.\d+)?,/);
         var head = cut > 0 ? orig.slice(0, cut) : '';
         var wave = cut > 0 ? orig.slice(cut) : orig;
         var have = amplitude(wave);
