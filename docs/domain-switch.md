@@ -34,18 +34,29 @@ There is no AAAA, CAA or DS record today, and none is needed.
 
 ## Before the day
 
-1. Zeffy takes payments (#174). The new site sends every donation, ticket and registration there, and
-   on December 23 its pages still said the campaign isn't ready to accept payments. The current site
-   uses Give Lively, so donations would stop at the switch.
-2. Someone reads info@centralpa4thfest.org, or it forwards to a person. The contact page, the policy
-   pages and `security.txt` give that address.
+1. Zeffy takes payments (#174). Zeffy confirmed the account on December 23, 2026, and the donation
+   page reached the payment step that afternoon. The current site uses Give Lively, so make one
+   small real gift through Zeffy, see it arrive, then refund it.
+2. Each address on the new site reaches a person: info@, volunteer@, 4k@, parade@, sponsors@,
+   carshow@ and communications@. Test each one from an address outside 4th Fest.
 3. Save the zone with workflow 109 and full pictures of the live pages.
 4. Take a second Squarespace backup of anything new since December 19 (#134).
+5. In Zeffy, open both newsletter drafts ("100 years of fireworks: help us light up July 4, 2027"
+   and "Help light up the Fourth every year"). Upload the main image to Zeffy and use Replace image,
+   so it no longer loads from `staging.centralpa4thfest.org`. Point any staging link at the same
+   page on centralpa4thfest.org, and send the newsletter only after the switch if that page is new.
+   Save, reopen each draft and check the picture. Then tick the item in #136.
 
 ## The switch
 
-The site can show a security warning until GitHub issues the certificate, from a few minutes to
-about an hour. Pick a quiet time. Clarke is needed for two approvals a few minutes apart.
+Until GitHub issues the certificate, from a few minutes to about an hour, the site can show a
+security warning. **Anyone who visited the old site in the last 180 days can't click past it.**
+Squarespace tells browsers to refuse the site without a valid certificate, on both the naked domain
+and `www`. Leave that Squarespace setting alone, because turning it off does not reliably clear it
+from browsers.
+
+Pick a quiet time with no email, post or press going out that day. Clarke is needed for two
+approvals a few minutes apart, and should stay available for 90 minutes.
 
 1. Merge the pull request that adds this file. It sets `public/CNAME`, the site address, canonical
    links, sitemap and both `security.txt` files to the naked domain. Wait for "Deploy to GitHub
@@ -53,8 +64,11 @@ about an hour. Pick a quiet time. Clarke is needed for two approvals a few minut
 2. In Cloudflare, delete three of the four Squarespace A records: 198.185.159.145, 198.49.23.144 and
    198.49.23.145. The old site stays up on the fourth. Workflow 120 removes only one old address and
    refuses to start while others would stay beside GitHub's.
-3. In Cloudflare, delete the `staging` CNAME.
-4. Start workflow 120 in FFC-Cloudflare-Automation:
+3. Check that the newsletter image item in #136 is ticked. If it is not, stop here and fix it first.
+   Then, in Cloudflare, delete the `staging` CNAME.
+4. Wait at least 5 minutes after deleting the records. Workflow 120 reads public DNS and refuses to
+   start while it still sees the deleted addresses. If it refuses, wait and start it again. Nothing
+   has changed at that point. Then start workflow 120 in FFC-Cloudflare-Automation:
 
    ```bash
    gh workflow run 120-bulk-cutover-to-github-pages.yml -f domains=centralpa4thfest.org \
@@ -63,8 +77,16 @@ about an hour. Pick a quiet time. Clarke is needed for two approvals a few minut
 
    Run it first without `dry_run=false` to see the plan.
 
-5. Approve `cloudflare-prod-write`, then `github-prod` as soon as it appears. Between the two, the
-   domain shows a GitHub 404.
+5. Approve `cloudflare-prod-write`, then `github-prod` as soon as it appears. Between the two,
+   visitors see a GitHub 404 or a security warning. Approve the second one at once: GitHub can't
+   start on the certificate before it.
+6. Note the time of the second approval and watch `https://centralpa4thfest.org/` and
+   `https://www.centralpa4thfest.org/`. Both need a valid certificate.
+7. After 15 minutes, if either still fails, open the repository's Settings, Pages. Opening that page
+   makes GitHub check the DNS again. Workflow 120 stops waiting after about 10 minutes and can turn
+   red; that alone is not a reason to go back.
+8. After 60 minutes, if either still fails, follow "The way back". Returning visitors can use the
+   old site again as soon as their DNS updates, about 5 minutes.
 
 ## Check that it worked
 
@@ -80,10 +102,22 @@ about an hour. Pick a quiet time. Clarke is needed for two approvals a few minut
 
 ## The way back
 
-This works as long as the Squarespace website plan is active. It renews April 26, 2027.
+This works as long as the Squarespace website plan is active (it renews April 26, 2027) and the old
+site's certificates are valid. On December 23, 2026 the newest ones ran to February 10, 2027 for
+`www` and February 15, 2027 for the naked domain. Look the dates up again on the day of the switch
+and write them here. After the earlier date, going back can lock visitors out until Squarespace
+issues new ones.
 
 1. In Cloudflare, delete GitHub's four A records and add the four Squarespace ones from the table.
 2. Point `www` back at `ext-sq.squarespace.com`.
+3. Check that `https://www.centralpa4thfest.org/` opens the old site without a warning, and that
+   `https://centralpa4thfest.org/` forwards to it.
+4. To see the new site again, first set the custom domain in the repository's Settings, Pages to
+   `staging.centralpa4thfest.org`. Then, in Cloudflare, add the CNAME `staging` to
+   `freeforcharity.github.io`, DNS only. Keep that order, so the name never points at GitHub without
+   a repository holding it.
+5. Before trying the switch again, start from step 2 of "The switch". The pull request is already
+   merged.
 
 Visitors are back on the old site within about 5 minutes. Mail is not involved either way.
 
