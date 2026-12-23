@@ -13,6 +13,12 @@
     var target = folder(id) || root;
     if (target !== root && root) root.classList.add('header-menu-nav-folder--open');
     target.classList.add('header-menu-nav-folder--active');
+    // Tab reaches the links of the folder on screen, not the ones off to the side.
+    document.querySelectorAll('.header-menu-nav-folder a').forEach(function (a) {
+      if (a.closest('.header-menu-nav-folder') === target) a.removeAttribute('tabindex');
+      else a.setAttribute('tabindex', '-1');
+    });
+    return target;
   }
   document.addEventListener('click', function (e) {
     var burger = e.target.closest('.header-burger-btn');
@@ -32,13 +38,16 @@
     var link = e.target.closest('a[data-folder-id]');
     if (link) {
       e.preventDefault();
-      show(link.getAttribute('data-folder-id'));
+      var opened = show(link.getAttribute('data-folder-id')).querySelector('a');
+      if (opened) opened.focus({ preventScroll: true });
       return;
     }
     var back = e.target.closest('[data-action="back"]');
     if (back) {
       e.preventDefault();
-      show('root');
+      var left = back.closest('.header-menu-nav-folder').getAttribute('data-folder');
+      var parent = show('root').querySelector('a[data-folder-id="' + left + '"]');
+      if (parent) parent.focus({ preventScroll: true });
     }
   });
 })();
@@ -289,6 +298,14 @@
   else fit();
   window.addEventListener('load', fit);
   window.addEventListener('resize', soon);
+  // A section also grows when its fonts arrive, a FAQ answer opens or a form
+  // message appears, with the window staying the same size.
+  if (window.ResizeObserver) {
+    var watch = new ResizeObserver(soon);
+    document.querySelectorAll('section.has-section-divider').forEach(function (sec) {
+      watch.observe(sec);
+    });
+  }
 })();
 
 // Gallery reels (Photos page): Squarespace's own reel script does not run on

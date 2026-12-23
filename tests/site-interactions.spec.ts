@@ -115,6 +115,39 @@ test('newsletter form says what to fix, right by the email box', async ({ page }
   await expect(note).toHaveText('Please enter a valid email address.')
 })
 
+test('a printed page has dark text and the FAQ answers', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' })
+  await page.goto('/sponsorship/')
+  await expect(page.getByRole('heading', { name: 'Become a Sponsor' })).toHaveCSS(
+    'color',
+    'rgb(0, 0, 0)'
+  )
+  await page.goto('/firecracker-4k/')
+  await expect(page.getByText('All proceeds from the race')).toBeVisible()
+})
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the FAQ answers are shown', async ({ page }) => {
+    await page.goto('/firecracker-4k/')
+    await expect(page.getByText('All proceeds from the race')).toBeVisible()
+  })
+})
+
+test('phone menu folders work with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/')
+  await page.locator('.header-burger-btn:visible').press('Enter')
+  const events = page.locator('.header-menu a[data-folder-id="/events"]')
+  await events.press('Enter')
+  const folder = page.locator('.header-menu-nav-folder[data-folder="/events"]')
+  await expect(folder.getByRole('link', { name: 'Back' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(folder.getByRole('link', { name: 'Firecracker 4K' })).toBeFocused()
+  await folder.getByRole('link', { name: 'Back' }).press('Enter')
+  await expect(events).toBeFocused()
+})
+
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')
   for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {

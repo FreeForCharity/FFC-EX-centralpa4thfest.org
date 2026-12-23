@@ -250,3 +250,63 @@ p[data-ffc='celebrations-zeffy'] {
     flex: 0 0 auto !important;
   }
 }
+
+/* The FAQ answers open with a script. Without scripts they are simply shown. */
+@media (scripting: none) {
+  .accordion-item__dropdown {
+    display: block !important;
+  }
+}
+
+/* Printing. Browsers leave out background colors, so the white text on red and
+   blue sections would print as white on white. Print black on white, without
+   the menu, the sign-up boxes and the section photos, and with the FAQ answers
+   written out. */
+@media print {
+  .header-menu,
+  .header-burger,
+  .header-nav,
+  .header-actions,
+  .header-skip-link,
+  .section-background,
+  .section-divider-display,
+  .sqs-block-newsletter,
+  .ffc-form-note,
+  #floatingCart {
+    display: none !important;
+  }
+  #header,
+  .header-announcement-bar-wrapper {
+    position: static !important;
+    background: none !important;
+  }
+  #page *,
+  #footer-sections * {
+    color: #000 !important;
+    text-shadow: none !important;
+  }
+  .page-section {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    background: none !important;
+  }
+  .page-section .content-wrapper {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  .preFade {
+    opacity: 1 !important;
+  }
+  .accordion-item__dropdown {
+    display: block !important;
+  }
+  .sqs-block-button-element {
+    border: 1px solid #000 !important;
+    background: none !important;
+  }
+  li,
+  p,
+  img {
+    break-inside: avoid;
+  }
+}
