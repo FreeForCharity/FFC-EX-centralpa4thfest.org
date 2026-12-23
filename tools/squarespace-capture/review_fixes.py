@@ -11,6 +11,10 @@
   sponsorship ones said almost nothing.
 - Link previews: the volunteer page showed a car show poster (1.3 MB), and
   every page asked for a small thumbnail although the pictures are wide.
+- Squarespace editor data nothing here reads (up to 1.4 MB of a page's HTML)
+  and the leftovers of its reCAPTCHA badge.
+- Heading levels that skipped a step for screen readers get an aria-level;
+  they look the same.
 
 Run from the repository root:
 
@@ -35,6 +39,40 @@ REPLACEMENTS = {
     'board-committees': [('SCOTT LYKENS', 'Scott Lykens')],
     'fireworks': [('$125000- $140000', '$125,000 to $140,000')],
 }
+
+EDITOR_DATA = re.compile(r'\s+data-(?:current-styles|current-context|language-picker)="[^"]*"')
+RECAPTCHA_STYLE = re.compile(r'<style id="forms-grecaptcha-badge-style">.*?</style>', re.S)
+RECAPTCHA_BADGE = re.compile(
+    r'<div><div class="grecaptcha-badge".*?</textarea></div><iframe style="display: none;"></iframe></div>', re.S
+)
+
+# (page, heading tag, words the heading starts with or None for the FAQ rows, level)
+HEADING_LEVELS = [
+    ('.', 'h1', 'July 4, 2027', 2),
+    ('contact', 'h3', 'Get involved', 2),
+    ('contact', 'h3', 'Follow us', 2),
+    ('parade', 'h4', 'Keep the tradition going', 2),
+    ('sponsorship', 'h3', 'Sponsorship Opportunities', 2),
+    ('firecracker-4k', 'h4', None, 3),
+    ('firecracker-car-show', 'h4', None, 3),
+]
+
+
+def fix_headings(text, name):
+    for page, tag, words, level in HEADING_LEVELS:
+        if page != name:
+            continue
+
+        def add_level(match, words=words, level=level):
+            attrs, body = match.group(1), match.group(2)
+            plain = re.sub(r'<[^>]+>', '', body).strip()
+            wanted = plain.startswith(words) if words else 'accordion-item__title-wrapper' in attrs
+            if not wanted or 'aria-level=' in attrs:
+                return match.group(0)
+            return f'<{tag} role="heading" aria-level="{level}"{attrs}>{body}</{tag}>'
+
+        text = re.sub(rf'<{tag}\b([^>]*)>(.*?)</{tag}>', add_level, text, flags=re.S)
+    return text
 
 
 DESCRIPTIONS = {
@@ -75,6 +113,9 @@ def main(root):
         text = page.read_text(encoding='utf-8')
         name = page.parent.relative_to(base).as_posix()
         new = fix_head(BLOCK_STATUS.sub('', text), name)
+        for leftover in (EDITOR_DATA, RECAPTCHA_STYLE, RECAPTCHA_BADGE):
+            new = leftover.sub('', new)
+        new = fix_headings(new, name)
         for old, fixed in REPLACEMENTS.get(name, []):
             new = new.replace(old, fixed)
         if new != text:
