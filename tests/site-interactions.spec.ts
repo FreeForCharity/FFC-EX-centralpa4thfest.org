@@ -101,6 +101,20 @@ test('sponsor form checks its fields, then offers the answers by email and to co
   await expect(note.getByLabel('Your answers')).toHaveValue(/Test Company[\s\S]*Car Show/)
 })
 
+test('newsletter form says what to fix, right by the email box', async ({ page }) => {
+  await page.goto('/')
+  const form = page.locator('footer form.newsletter-form')
+  const email = form.getByLabel('Email Address')
+  const note = form.locator('.ffc-form-note')
+  await form.getByRole('button', { name: 'Sign Up' }).click()
+  await expect(note).toHaveText('Please enter your email address.')
+  await expect(email).toBeFocused()
+  await expect(email).toHaveAccessibleDescription('Please enter your email address.')
+  await email.fill('someone@')
+  await form.getByRole('button', { name: 'Sign Up' }).click()
+  await expect(note).toHaveText('Please enter a valid email address.')
+})
+
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')
   for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {
