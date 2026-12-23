@@ -156,3 +156,10 @@ section[data-section-theme=''] .newsletter-form-header-description p {
     max-width: 100%;
   }
 }
+
+/* Policy and not-found pages (scripts/ffc-wrap-policy-pages.mjs) have no
+   Squarespace first section to push them below the fixed header, so their title
+   sat behind it. */
+#ffc-policy-content {
+  padding-top: var(--header-height, 158px) !important;
+}

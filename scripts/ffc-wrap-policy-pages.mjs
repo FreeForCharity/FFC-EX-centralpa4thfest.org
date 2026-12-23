@@ -137,7 +137,9 @@ function lift(url, up) {
  * correct under a Pages basePath.
  */
 export function liftRelativeUrls(html, depth) {
-  const up = '../'.repeat(depth);
+  // A string is used as the prefix itself: the not-found page is served at any
+  // depth, so its links have to start from the site root.
+  const up = typeof depth === 'string' ? depth : '../'.repeat(depth);
   if (!up) return html;
   return String(html)
     .replace(URL_ATTRS, (m, a, q, v) => `${a}${q}${lift(v, up)}${q}`)
@@ -241,6 +243,24 @@ export function isNextBuilt(html) {
   return /<script\b[^>]*\ssrc=["'][^"']*\/_next\/static\//i.test(String(html));
 }
 
+/**
+ * Put the not-found page's content into the site's own design. GitHub Pages
+ * serves 404.html for a wrong address at any depth, so every link in the shell
+ * is written from the site root (with the Pages base path, read from the
+ * page's own /_next/ URLs). Search engines are told not to index it.
+ */
+export function wrapNotFoundPage(shellHtml, notFoundHtml) {
+  const src = String(notFoundHtml);
+  const base = /<script\b[^>]*\ssrc=["']([^"']*)\/_next\/static\//i.exec(src);
+  if (!base) return null;
+  const wrapped = wrapPolicyPage(shellHtml, src, '', `${base[1]}/`);
+  if (!wrapped) return null;
+  return wrapped
+    .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, '')
+    .replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '')
+    .replace(/<\/title>/i, () => '</title><meta name="robots" content="noindex, nofollow">');
+}
+
 /** Re-wrap every policy page present in outDir. Returns the routes changed. */
 export function wrapPolicyPages(outDir) {
   const shellPath = join(outDir, 'index.html');
@@ -264,6 +284,15 @@ export function wrapPolicyPages(outDir) {
       if (!wrapped) continue;
       writeFileSync(p, wrapped);
       if (!done.includes(route)) done.push(route);
+    }
+  }
+  const notFoundPath = join(outDir, '404.html');
+  if (existsSync(notFoundPath)) {
+    const page = readFileSync(notFoundPath, 'utf8');
+    const wrapped = page.includes(`id="${WRAP_MARKER}"`) ? null : wrapNotFoundPage(shell, page);
+    if (wrapped) {
+      writeFileSync(notFoundPath, wrapped);
+      done.push('404');
     }
   }
   return done;

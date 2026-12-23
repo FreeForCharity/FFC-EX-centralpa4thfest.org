@@ -17,6 +17,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
+// The pages most visitors come for, so a wrong or old address still leads somewhere.
+const LINKS = [
+  { href: '/', label: 'Home page' },
+  { href: '/fireworks', label: 'Fireworks' },
+  { href: '/firecracker-4k', label: 'Firecracker 4K' },
+  { href: '/volunteer-opportunities', label: 'Volunteer' },
+  { href: '/sponsorship', label: 'Sponsor' },
+  { href: '/contact', label: 'Contact' },
+]
+
 export default function NotFound() {
   return (
     <main id="main-content" className="pt-[130px] pb-[54px]">
@@ -38,43 +48,29 @@ export default function NotFound() {
           </p>
 
           <ul className="list-disc pl-[40px] pb-[23px] leading-[26px] mb-[30px] space-y-[10px] text-[14px]">
-            <li className="text-[#666] font-[500]">
-              <Link
-                href="/"
-                className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all"
-              >
-                Home page
-              </Link>
-            </li>
-            <li className="text-[#666] font-[500]">
-              <Link
-                href="/privacy-policy"
-                className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all"
-              >
-                Privacy Policy
-              </Link>
-            </li>
-            <li className="text-[#666] font-[500]">
-              <Link
-                href="/terms-of-service"
-                className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all"
-              >
-                Terms of Service
-              </Link>
-            </li>
+            {LINKS.map(({ href, label }) => (
+              <li key={href} className="text-[#666] font-[500]">
+                <Link
+                  href={href}
+                  className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
           </ul>
 
           <div className="bg-[#f9f9f9] border-l-[5px] border-[#cccccc] p-[20px] mt-[30px] mb-[30px]">
             <p className="text-[14px] font-[500] leading-[25px] text-[#666]">
-              Think this page should exist? Let us know through our{' '}
+              Think this page should exist? Email{' '}
+              <ContactEmail className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all" />
+              . To report a security problem, see our{' '}
               <Link
                 href={siteConfig.vulnerabilityDisclosurePath}
                 className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all"
               >
                 Vulnerability Disclosure Policy
-              </Link>{' '}
-              contact route, or email{' '}
-              <ContactEmail className="text-[#005BB7] font-[700] underline decoration-dotted hover:decoration-solid transition-all" />
+              </Link>
               .
             </p>
           </div>
