@@ -211,3 +211,111 @@ section[data-section-theme=''] .newsletter-form-header-description p {
     padding-right: 12px;
   }
 }
+
+/* The buttons added for Zeffy and RunSignup sit inside a paragraph, so they
+   picked up its link style: underlined, and red instead of black on the white
+   buttons. Match the site's other buttons. */
+a.sqs-block-button-element[data-ffc] {
+  color: var(--primaryButtonTextColor) !important;
+  text-decoration: none !important;
+  background-image: none !important;
+}
+/* The celebrations text is on the left, so its buttons start there too. */
+p[data-ffc='celebrations-zeffy'] {
+  margin-left: -0.3em !important;
+  text-align: left !important;
+}
+
+/* The footer's legal text and sign-up box share a column of the grid, so the
+   email box could cover the end of a line. End the text one column sooner,
+   which also centers it under the logo. */
+@media (min-width: 1101px) {
+  #footer-sections .fe-block-yui_3_17_2_1_1791735049473_1705 {
+    grid-column: 9 / 19 !important;
+  }
+}
+
+/* On wide screens the footer's email box and button sit side by side, as on the
+   original site. The replacement font is slightly wider, which pushed the
+   button onto its own line. */
+@media (min-width: 1200px) {
+  #footer-sections .newsletter-form-body {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #footer-sections .newsletter-form-fields-wrapper {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+  #footer-sections .newsletter-form-field-wrapper,
+  #footer-sections .newsletter-form-field-element {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  #footer-sections .newsletter-form-button-wrapper {
+    flex: 0 0 auto !important;
+  }
+}
+
+/* The FAQ answers open with a script. Without scripts they are simply shown. */
+@media (scripting: none) {
+  .accordion-item__dropdown {
+    display: block !important;
+  }
+}
+
+/* Printing. Browsers leave out background colors, so the white text on red and
+   blue sections would print as white on white. Print black on white, without
+   the menu, the sign-up boxes and the section photos, and with the FAQ answers
+   written out. */
+@media print {
+  .header-menu,
+  .header-burger,
+  .header-nav,
+  .header-actions,
+  .header-skip-link,
+  .section-background,
+  .section-divider-display,
+  .sqs-block-newsletter,
+  .ffc-form-note,
+  #floatingCart {
+    display: none !important;
+  }
+  #header,
+  .header-announcement-bar-wrapper {
+    position: static !important;
+    background: none !important;
+  }
+  #page *,
+  #footer-sections * {
+    color: #000 !important;
+    text-shadow: none !important;
+  }
+  .page-section {
+    min-height: 0 !important;
+    padding-top: 0 !important;
+    background: none !important;
+  }
+  .page-section .content-wrapper {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  .preFade {
+    opacity: 1 !important;
+  }
+  .accordion-item__dropdown {
+    display: block !important;
+  }
+  .sqs-block-button-element {
+    border: 1px solid #000 !important;
+    background: none !important;
+  }
+  li,
+  p,
+  img {
+    break-inside: avoid;
+  }
+}

@@ -5,6 +5,8 @@
   it from visitors, but it was still in the page for search engines.
 - Firecracker 4K: the age group read "19, 29"; it is 19-29.
 - Board page: "SCOTT LYKENS" in the same letter case as everyone else.
+- Small slips in the copied text: a missing full stop, "4thFest" for
+  "4th Fest", stray capitals and spaces.
 - Fireworks: "$125000- $140000" with separators, as on the Zeffy pages.
 - Search and link-preview descriptions: the parade page still announced the
   2024 parade and a route download it doesn't have; the fireworks and
@@ -35,9 +37,20 @@ BLOCK_STATUS = re.compile(
 )
 
 REPLACEMENTS = {
-    'firecracker-4k': [('15-18, 19, 29, 30-39', '15-18, 19-29, 30-39')],
+    'firecracker-4k': [
+        ('15-18, 19, 29, 30-39', '15-18, 19-29, 30-39'),
+        ('Top male (1) and Female (1)', 'Top male (1) and female (1)'),
+    ],
     'board-committees': [('SCOTT LYKENS', 'Scott Lykens')],
-    'fireworks': [('$125000- $140000', '$125,000 to $140,000')],
+    'fireworks': [
+        ('$125000- $140000', '$125,000 to $140,000'),
+        ('</a>  99.5/ 107.5,', '</a> 99.5/107.5,'),
+    ],
+    'proud-american-fund': [
+        ('sponsor of the 4thFest event', 'sponsor of the 4th Fest event'),
+        ('encourage you to give back</p>', 'encourage you to give back.</p>'),
+    ],
+    'volunteer-opportunities': [('Available Volunteer opportunities', 'Available volunteer opportunities')],
 }
 
 EDITOR_DATA = re.compile(r'\s+data-(?:current-styles|current-context|language-picker)="[^"]*"')

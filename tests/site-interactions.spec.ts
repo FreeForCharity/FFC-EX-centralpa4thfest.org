@@ -101,6 +101,65 @@ test('sponsor form checks its fields, then offers the answers by email and to co
   await expect(note.getByLabel('Your answers')).toHaveValue(/Test Company[\s\S]*Car Show/)
 })
 
+test('newsletter form says what to fix, right by the email box', async ({ page }) => {
+  await page.goto('/')
+  const form = page.locator('footer form.newsletter-form')
+  const email = form.getByLabel('Email Address')
+  const note = form.locator('.ffc-form-note')
+  await form.getByRole('button', { name: 'Sign Up' }).click()
+  await expect(note).toHaveText('Please enter your email address.')
+  await expect(email).toBeFocused()
+  await expect(email).toHaveAccessibleDescription('Please enter your email address.')
+  await email.fill('someone@')
+  await form.getByRole('button', { name: 'Sign Up' }).click()
+  await expect(note).toHaveText('Please enter a valid email address.')
+})
+
+test('a printed page has dark text and the FAQ answers', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' })
+  await page.goto('/sponsorship/')
+  await expect(page.getByRole('heading', { name: 'Become a Sponsor' })).toHaveCSS(
+    'color',
+    'rgb(0, 0, 0)'
+  )
+  await page.goto('/firecracker-4k/')
+  await expect(page.getByText('All proceeds from the race')).toBeVisible()
+})
+
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the FAQ answers are shown', async ({ page }) => {
+    await page.goto('/firecracker-4k/')
+    await expect(page.getByText('All proceeds from the race')).toBeVisible()
+  })
+})
+
+test('phone menu folders work with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/')
+  await page.locator('.header-burger-btn:visible').press('Enter')
+  const events = page.locator('.header-menu a[data-folder-id="/events"]')
+  await events.press('Enter')
+  const folder = page.locator('.header-menu-nav-folder[data-folder="/events"]')
+  await expect(folder.getByRole('link', { name: 'Back' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(folder.getByRole('link', { name: 'Firecracker 4K' })).toBeFocused()
+  await folder.getByRole('link', { name: 'Back' }).press('Enter')
+  await expect(events).toBeFocused()
+})
+
+for (const width of [1150, 1300, 1440, 1600]) {
+  test(`footer sign-up box stays clear of the legal text at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/contact/')
+    const legal = page.locator('footer').getByText('is the public name of').first()
+    const box = page.locator('footer').getByLabel('Email Address')
+    const text = await legal.boundingBox()
+    const field = await box.boundingBox()
+    expect(text!.x + text!.width).toBeLessThanOrEqual(field!.x + 1)
+  })
+}
+
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')
   for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {

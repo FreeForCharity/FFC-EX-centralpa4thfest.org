@@ -216,8 +216,9 @@ export const siteConfig: SiteConfig = {
     'The official registration and financial information of Central Pennsylvania July 4th, Inc. may be obtained from the Pennsylvania Department of State by calling toll free, within Pennsylvania, 1 (800) 732-0999. Registration does not imply endorsement.',
   ],
   tagline: 'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA!',
+  // From the home page's own words about what 4th Fest is for.
   mission:
-    'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA! Enjoy spectacular fireworks, live music, family activities, and more.',
+    'We bring locals and visitors together to celebrate our country and our community, and to honor our military and veterans.',
   // Empty = the footer's Donate / Volunteer links email contactEmail instead.
   donationUrl: 'https://www.zeffy.com/en-US/donation-form/donate-to-make-4th-fest-happen',
   volunteerUrl: '',

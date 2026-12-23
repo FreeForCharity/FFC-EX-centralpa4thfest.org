@@ -13,6 +13,12 @@
     var target = folder(id) || root;
     if (target !== root && root) root.classList.add('header-menu-nav-folder--open');
     target.classList.add('header-menu-nav-folder--active');
+    // Tab reaches the links of the folder on screen, not the ones off to the side.
+    document.querySelectorAll('.header-menu-nav-folder a').forEach(function (a) {
+      if (a.closest('.header-menu-nav-folder') === target) a.removeAttribute('tabindex');
+      else a.setAttribute('tabindex', '-1');
+    });
+    return target;
   }
   document.addEventListener('click', function (e) {
     var burger = e.target.closest('.header-burger-btn');
@@ -32,13 +38,16 @@
     var link = e.target.closest('a[data-folder-id]');
     if (link) {
       e.preventDefault();
-      show(link.getAttribute('data-folder-id'));
+      var opened = show(link.getAttribute('data-folder-id')).querySelector('a');
+      if (opened) opened.focus({ preventScroll: true });
       return;
     }
     var back = e.target.closest('[data-action="back"]');
     if (back) {
       e.preventDefault();
-      show('root');
+      var left = back.closest('.header-menu-nav-folder').getAttribute('data-folder');
+      var parent = show('root').querySelector('a[data-folder-id="' + left + '"]');
+      if (parent) parent.focus({ preventScroll: true });
     }
   });
 })();
@@ -97,14 +106,33 @@
   function note(form, html) {
     var box = form.parentNode.querySelector('.ffc-form-note');
     if (!box) {
+      // A newsletter message goes right under the email box, centered like it.
+      var body = form.querySelector('.newsletter-form-body');
       box = document.createElement('div');
       box.className = 'ffc-form-note';
+      box.id = 'ffc-form-note-' + (document.querySelectorAll('.ffc-form-note').length + 1);
       box.setAttribute('role', 'status');
-      box.style.cssText = 'margin-top:12px;font-size:1rem;line-height:1.5';
-      form.parentNode.insertBefore(box, form.nextSibling);
+      box.style.cssText =
+        'margin-top:12px;font-size:1rem;line-height:1.5' + (body ? ';text-align:center' : '');
+      (body || form).insertAdjacentElement('afterend', box);
     }
     box.innerHTML = html;
     return box;
+  }
+  // Point at the field to fix, and tie the message to it so a screen reader
+  // reads the two together.
+  function fix(form, field, text) {
+    var box = note(form, '');
+    box.textContent = text;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', box.id);
+    field.focus();
+  }
+  function clearFixes(form) {
+    form.querySelectorAll('[aria-describedby^="ffc-form-note-"]').forEach(function (el) {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    });
   }
   function emailAnswers(form, to, subject, text) {
     var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
@@ -156,22 +184,20 @@
       var form = e.target;
       if (!form || form.tagName !== 'FORM') return;
       e.preventDefault();
+      clearFixes(form);
       var newsletter = form.classList.contains('newsletter-form');
       var missing = newsletter ? null : firstMissing(form);
       if (missing && missing.type !== 'email') {
-        note(form, '').textContent = 'Please fill in: ' + labelFor(missing) + '.';
-        missing.focus();
+        fix(form, missing, 'Please fill in: ' + labelFor(missing) + '.');
         return;
       }
       var email = form.querySelector('input[type="email"]');
       if (email && !email.value.trim()) {
-        note(form, 'Please enter your email address.');
-        email.focus();
+        fix(form, email, 'Please enter your email address.');
         return;
       }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-        note(form, 'Please enter a valid email address.');
-        email.focus();
+        fix(form, email, 'Please enter a valid email address.');
         return;
       }
       // Newsletter sign-ups now go to the 4th Fest Zeffy sign-up form (issue #62).
@@ -251,8 +277,9 @@
           path.setAttribute('data-ffc-d', orig);
         }
         // The stroke path starts with an off-canvas marker (M-100,...) that is
-        // not part of the wave; keep it as it is.
-        var cut = orig.indexOf('M-1,');
+        // not part of the wave; keep it as it is. The wave itself starts at -1
+        // or, on some pages, a hair further out (M-1.006,...).
+        var cut = orig.search(/M-1(\.\d+)?,/);
         var head = cut > 0 ? orig.slice(0, cut) : '';
         var wave = cut > 0 ? orig.slice(cut) : orig;
         var have = amplitude(wave);
@@ -271,6 +298,14 @@
   else fit();
   window.addEventListener('load', fit);
   window.addEventListener('resize', soon);
+  // A section also grows when its fonts arrive, a FAQ answer opens or a form
+  // message appears, with the window staying the same size.
+  if (window.ResizeObserver) {
+    var watch = new ResizeObserver(soon);
+    document.querySelectorAll('section.has-section-divider').forEach(function (sec) {
+      watch.observe(sec);
+    });
+  }
 })();
 
 // Gallery reels (Photos page): Squarespace's own reel script does not run on
