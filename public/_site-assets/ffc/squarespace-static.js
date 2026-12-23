@@ -113,8 +113,8 @@
       '<p style="margin:0 0 8px"><strong>One more step: send us your answers.</strong> An email to ' +
         to +
         ' should have opened with your answers filled in. Press Send there to finish.</p>' +
-        '<p style="margin:0 0 8px">Nothing opened? <a href="' +
-        href +
+        '<p style="margin:0 0 8px">Nothing opened? <a class="ffc-form-again" href="mailto:' +
+        to +
         '" style="text-decoration:underline">Try again</a>, or copy your answers and email them to ' +
         '<a href="mailto:' +
         to +
@@ -130,7 +130,8 @@
         '<button type="button" class="ffc-form-copy" ' +
         'style="margin-top:8px;padding:10px 16px;font:inherit;font-weight:600;color:#111;background:#fff;border:1px solid #111;cursor:pointer">Copy my answers</button>'
     );
-    // Set as a value, never as HTML: this is what the visitor typed.
+    // Set as properties, never as HTML: these carry what the visitor typed.
+    box.querySelector('.ffc-form-again').href = href;
     var area = box.querySelector('textarea');
     area.value = text;
     var copy = box.querySelector('button');
@@ -158,7 +159,7 @@
       var newsletter = form.classList.contains('newsletter-form');
       var missing = newsletter ? null : firstMissing(form);
       if (missing && missing.type !== 'email') {
-        note(form, 'Please fill in: ' + labelFor(missing) + '.');
+        note(form, '').textContent = 'Please fill in: ' + labelFor(missing) + '.';
         missing.focus();
         return;
       }
