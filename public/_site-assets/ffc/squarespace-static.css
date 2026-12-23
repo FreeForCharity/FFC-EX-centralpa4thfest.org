@@ -163,3 +163,15 @@ section[data-section-theme=''] .newsletter-form-header-description p {
 #ffc-policy-content {
   padding-top: var(--header-height, 158px) !important;
 }
+
+/* The sponsor form's boxes are dark blue and typed text came out red on them,
+   too faint to read. */
+.react-form-contents input[type='text'],
+.react-form-contents input[type='email'] {
+  color: #fff !important;
+}
+
+/* Links inside lists looked like plain text on the policy and not-found pages. */
+#ffc-policy-content li a {
+  text-decoration: underline;
+}
