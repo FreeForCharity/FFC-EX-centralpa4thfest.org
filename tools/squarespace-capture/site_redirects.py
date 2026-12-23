@@ -108,6 +108,13 @@ _STORE = {
 }
 REDIRECTS.update({f'store/{k}': v for k, v in _STORE.items()})
 
+# Short addresses that Squarespace sent to another website. /survey was handed
+# out with the November 2026 press release.
+EXTERNAL = {
+    'survey': 'https://docs.google.com/forms/d/e/1FAIpQLScgyBcViZz4Uzy4jtKxU5vD_zkFKaOnjy1gcYHgQQdZR-p3sw/viewform',
+}
+REDIRECTS.update(EXTERNAL)
+
 # Links on the copied pages that should skip the redirect.
 LINK_REWRITES = {
     '-gallery': 'photos',
@@ -121,7 +128,8 @@ STUB_MARKER = '<!-- ffc-redirect -->'
 
 def stub(target: str, depth: int = 1) -> str:
     # The stub lives `depth` folders deep (public/<old>/index.html).
-    url = html.escape('../' * depth + (target + '/' if target else ''), quote=True)
+    path = target if target.startswith('https://') else '../' * depth + (target + '/' if target else '')
+    url = html.escape(path, quote=True)
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">\n'
         f'{STUB_MARKER}\n'
