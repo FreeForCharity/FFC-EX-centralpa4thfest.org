@@ -350,7 +350,7 @@ export default function PrivacyPolicy() {
             supplements the rest of this policy.
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <strong>We do not sell your personal information for money.</strong> {siteConfig.name}
+            <strong>We do not sell your personal information for money.</strong> {siteConfig.name}{' '}
             has never received, and does not receive, payment for your personal information, and has
             not done so in the preceding 12 months. California law defines &ldquo;sharing&rdquo;
             broadly enough to cover what we describe next, so we tell you plainly rather than rely

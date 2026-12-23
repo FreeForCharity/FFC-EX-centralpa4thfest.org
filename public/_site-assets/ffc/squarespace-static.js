@@ -43,30 +43,56 @@
   });
 })();
 
-// Added by FFC: the Squarespace forms (newsletter, volunteer sign-up, sponsor
-// interest) posted to Squarespace's servers, which a static copy does not have,
-// so submitting one returned "405 Not Allowed". Until the forms move to a real
-// service (issue #21), a submit is stopped here and the visitor gets an email
-// link that carries what they typed. The newsletter form sends visitors to
-// the Zeffy email sign-up form instead.
+// Added by FFC: the Squarespace forms (newsletter and sponsor interest) posted
+// to Squarespace's servers, which a static copy does not have. The newsletter
+// form sends visitors to the Zeffy email sign-up form. The sponsor form checks
+// the required fields, then opens an email draft that carries the answers. A
+// visitor without an email app gets the address, the answers to copy and a
+// phone number, so nobody is left with a form that went nowhere (issue #21).
 (function () {
-  var EMAIL = 'centralpa4thfest@gmail.com';
+  var EMAIL = 'info@centralpa4thfest.org';
+  var SPONSOR_EMAIL = 'sponsors@centralpa4thfest.org';
+  var SPONSOR_PHONE = '814-571-1521';
   var SIGNUP_URL = 'https://www.zeffy.com/en-US/newsletter-form/get-central-pa-4th-fest-news-by-email';
-  function labelFor(el) {
+  function clean(text) {
+    return text.replace(/\(required\)/i, '').replace(/\s+/g, ' ').trim();
+  }
+  function groupLabel(el) {
     var item = el.closest('.form-item');
     var t = item && item.querySelector('label.title, legend, .title');
-    var text = t ? t.textContent : el.getAttribute('placeholder') || el.name || '';
-    return text.replace(/\s+/g, ' ').replace(/\(required\)/i, '').trim();
+    return clean(t ? t.textContent : el.getAttribute('placeholder') || el.name || '');
+  }
+  function labelFor(el) {
+    var own = el.id && el.form && el.form.querySelector('label[for="' + el.id + '"]');
+    return own ? clean(own.textContent) : groupLabel(el);
+  }
+  // Hidden fields and Squarespace's spam trap (no label, not reachable by Tab).
+  function skipped(el) {
+    return el.type === 'hidden' || el.type === 'submit' || el.type === 'button' || el.tabIndex === -1;
   }
   function answers(form) {
     var lines = [];
+    var last = '';
     form.querySelectorAll('input, select, textarea').forEach(function (el) {
-      if (el.type === 'hidden' || el.type === 'submit' || el.type === 'button') return;
-      if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
+      if (skipped(el)) return;
+      var box = el.type === 'checkbox' || el.type === 'radio';
+      if (box && !el.checked) return;
       var v = (el.value || '').trim();
-      if (v) lines.push(labelFor(el) + ': ' + v);
+      if (!v) return;
+      var label = box ? groupLabel(el) : labelFor(el);
+      // Ticked choices of one question share a line.
+      if (box && label === last) lines[lines.length - 1] += ', ' + v;
+      else lines.push(label + ': ' + v);
+      last = label;
     });
     return lines;
+  }
+  function firstMissing(form) {
+    var fields = form.querySelectorAll('[aria-required="true"]');
+    for (var i = 0; i < fields.length; i++) {
+      if (!skipped(fields[i]) && !fields[i].value.trim()) return fields[i];
+    }
+    return null;
   }
   function note(form, html) {
     var box = form.parentNode.querySelector('.ffc-form-note');
@@ -78,6 +104,51 @@
       form.parentNode.insertBefore(box, form.nextSibling);
     }
     box.innerHTML = html;
+    return box;
+  }
+  function emailAnswers(form, to, subject, text) {
+    var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text);
+    var box = note(
+      form,
+      '<p style="margin:0 0 8px"><strong>One more step: send us your answers.</strong> An email to ' +
+        to +
+        ' should have opened with your answers filled in. Press Send there to finish.</p>' +
+        '<p style="margin:0 0 8px">Nothing opened? <a class="ffc-form-again" href="mailto:' +
+        to +
+        '" style="text-decoration:underline">Try again</a>, or copy your answers and email them to ' +
+        '<a href="mailto:' +
+        to +
+        '" style="text-decoration:underline">' +
+        to +
+        '</a>. You can also call Derek Leonard at <a href="tel:+1' +
+        SPONSOR_PHONE.replace(/-/g, '') +
+        '" style="text-decoration:underline">' +
+        SPONSOR_PHONE +
+        '</a>.</p>' +
+        '<textarea class="ffc-form-answers" readonly rows="6" aria-label="Your answers" ' +
+        'style="width:100%;box-sizing:border-box;padding:8px;font:inherit;color:#111;background:#fff;border:1px solid #767676"></textarea>' +
+        '<button type="button" class="ffc-form-copy" ' +
+        'style="margin-top:8px;padding:10px 16px;font:inherit;font-weight:600;color:#111;background:#fff;border:1px solid #111;cursor:pointer">Copy my answers</button>'
+    );
+    // Set as properties, never as HTML: these carry what the visitor typed.
+    box.querySelector('.ffc-form-again').href = href;
+    var area = box.querySelector('textarea');
+    area.value = text;
+    var copy = box.querySelector('button');
+    copy.addEventListener('click', function () {
+      function done() {
+        copy.textContent = 'Copied';
+      }
+      function byHand() {
+        area.focus();
+        area.select();
+        if (document.execCommand && document.execCommand('copy')) done();
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, byHand);
+      } else byHand();
+    });
+    window.location.href = href;
   }
   document.addEventListener(
     'submit',
@@ -86,6 +157,12 @@
       if (!form || form.tagName !== 'FORM') return;
       e.preventDefault();
       var newsletter = form.classList.contains('newsletter-form');
+      var missing = newsletter ? null : firstMissing(form);
+      if (missing && missing.type !== 'email') {
+        note(form, '').textContent = 'Please fill in: ' + labelFor(missing) + '.';
+        missing.focus();
+        return;
+      }
       var email = form.querySelector('input[type="email"]');
       if (email && !email.value.trim()) {
         note(form, 'Please enter your email address.');
@@ -112,30 +189,11 @@
       // Tell the analytics loader (it only passes this on after consent).
       // The form's type goes along, never the answers.
       var path = location.pathname;
-      var kind = newsletter
-        ? 'newsletter'
-        : /\/sponsorship(\/|$)/.test(path)
-          ? 'sponsor'
-          : /\/volunteer-sign-up(\/|$)/.test(path)
-            ? 'volunteer'
-            : 'other';
+      var sponsor = /\/sponsorship(\/|$)/.test(path);
+      var kind = sponsor ? 'sponsor' : /\/volunteer-sign-up(\/|$)/.test(path) ? 'volunteer' : 'other';
       document.dispatchEvent(new CustomEvent('ffc:form-send', { detail: { form: kind } }));
-      var page = document.title.split(' — ')[0];
-      var subject = newsletter ? '4th Fest email updates' : page + ' form';
-      var body = newsletter
-        ? 'Please add me to the 4th Fest email list: ' + email.value.trim()
-        : answers(form).join('\n');
-      var href =
-        'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      note(
-        form,
-        (newsletter ? 'Online sign-up is coming soon.' : 'Online forms are coming soon.') +
-          ' For now, please <a href="' +
-          href +
-          '" style="text-decoration:underline">email us</a> at ' +
-          EMAIL +
-          (newsletter ? '.' : ' (your answers are filled in for you).')
-      );
+      var subject = sponsor ? '4th Fest sponsorship inquiry' : document.title.split(' — ')[0] + ' form';
+      emailAnswers(form, sponsor ? SPONSOR_EMAIL : EMAIL, subject, answers(form).join('\n'));
     },
     true
   );

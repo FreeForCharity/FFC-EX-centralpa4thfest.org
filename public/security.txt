@@ -18,7 +18,7 @@
 # Contact line out entirely rather than list another organization's address,
 # and add `Contact: mailto:<address>` once the charity supplies one.
 
-Contact: mailto:centralpa4thfest@gmail.com
+Contact: mailto:info@centralpa4thfest.org
 Expires: 2027-12-31T00:00:00.000Z
 Preferred-Languages: en
 Canonical: https://staging.centralpa4thfest.org/.well-known/security.txt

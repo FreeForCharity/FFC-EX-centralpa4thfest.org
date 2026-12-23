@@ -20,7 +20,7 @@ DESCRIPTIONS = {
     "photos": "Photos of Central PA 4th Fest: the Firecracker 4K, the parade, celebrations and the fireworks over State College, by the State College Photo Club and local photographers.",
     "board-committees": "Meet the all-volunteer board of directors and committee members who run Central PA 4th Fest, State College's Independence Day celebration.",
     "celebrations": "Celebrations and entertainment at Central PA 4th Fest on July 4, 2027: the free hot dog giveaway, the giant cake, music and family fun before the fireworks.",
-    "contact": "Contact Central PA 4th Fest about the July 4 celebration, sponsorship, volunteering or the fireworks. Email centralpa4thfest@gmail.com.",
+    "contact": "Contact Central PA 4th Fest about the July 4 celebration, sponsorship, volunteering or the fireworks. Email info@centralpa4thfest.org.",
     "firecracker-4k": "The Firecracker 4K run/walk on July 4, 2027 through Penn State's University Park campus, starting and finishing by Beaver Stadium. Register on RunSignup.",
     "firecracker-car-show": "The Central PA 4th Fest cruise-in car show for 2027: registration, FAQs and how your entry supports the fireworks.",
     "proud-american-fund": "The Proud American Fund, created by Restek founder Paul H. Silvis, endows patriotic observances such as Central PA 4th Fest. Learn how to give.",
