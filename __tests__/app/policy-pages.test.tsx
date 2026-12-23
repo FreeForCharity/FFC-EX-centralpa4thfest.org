@@ -271,13 +271,16 @@ describe('Policy page rendering', () => {
     expect(screen.getByRole('heading', { name: /Terms of Service/ })).toBeInTheDocument()
   })
 
-  it('Terms of Service agree with the volunteer page and the shop', () => {
+  it('Terms of Service agree with the volunteer page, the shop and the Donation Policy', () => {
     const { container } = render(<TermsPage />)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
     // Same ages as "Can teens volunteer?" on /volunteer-sign-up/.
     expect(text).toContain('Volunteers aged 13 to 17 need a parent or guardian to sign')
     // Same promise as the Zeffy shop's preorder note.
     expect(text).toMatch(/can.t fill your order from our online shop, you will get a full refund/)
+    // The Donation Policy allows a refund case by case.
+    expect(text).toContain('Our Donation Policy explains when a refund may be granted')
+    expect(text).toContain('Payments other than donations')
   })
 
   it('Privacy Policy renders heading', () => {

@@ -113,17 +113,18 @@ export default function TermsOfService() {
           {/* Donations */}
           <h2 className="text-[30px] text-[#333] pb-[10px] leading-[1em] font-[500]">Donations</h2>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            All donations made to {siteConfig.name} are voluntary and non-refundable. By making a
-            donation, you agree to our Donation Policy, which is incorporated by reference into
-            these Terms.
+            Donations made to {siteConfig.name} are voluntary and generally non-refundable. Our
+            Donation Policy explains when a refund may be granted. By making a donation, you agree
+            to that policy, which is incorporated by reference into these Terms.
           </p>
 
           {/* Payments */}
           <h2 className="text-[30px] text-[#333] pb-[10px] leading-[1em] font-[500]">Payments</h2>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            All payments made to {siteConfig.name} are voluntary and non-refundable, with one
-            exception: if we can&apos;t fill your order from our online shop, you will get a full
-            refund. No other refunds will be given due to the nonprofit nature of {siteConfig.name}.
+            Payments other than donations made to {siteConfig.name} are voluntary and
+            non-refundable, with one exception: if we can&apos;t fill your order from our online
+            shop, you will get a full refund. No other refunds will be given due to the nonprofit
+            nature of {siteConfig.name}.
           </p>
 
           {/* Intellectual Property */}
