@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
             <strong>Privacy Policy</strong>
           </h1>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <em>Effective Date: 08-30-2026</em>
+            <em>Effective Date: 12-23-2026</em>
           </p>
 
           {/* Section 1 */}
@@ -87,16 +87,17 @@ export default function PrivacyPolicy() {
           </p>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
-            <strong>3.2. Donations and Event Registration</strong>
+            <strong>3.2. Donations, Registration and Forms</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            Our donate buttons and race registration links take you to other websites. We do not
-            collect payment details on this site. Those services collect what you enter on their own
-            pages and handle it under their own privacy policies:
+            Our donate buttons, race registration, email sign-up and volunteer form links take you
+            to other websites. We do not collect payment details on this site. Those services
+            collect what you enter on their own pages and handle it under their own privacy
+            policies:
           </p>
           <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Zeffy</strong> (donations):{' '}
+              <strong>Zeffy</strong> (donations, tickets and email sign-up):{' '}
               <a
                 href="https://support.zeffy.com/privacy-policy-6d7zh"
                 target="_blank"
@@ -117,7 +118,22 @@ export default function PrivacyPolicy() {
                 https://runsignup.com/Privacy
               </a>
             </li>
+            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
+              <strong>Google Forms</strong> (volunteer sign-up):{' '}
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0062cc] underline"
+              >
+                https://policies.google.com/privacy
+              </a>
+            </li>
           </ul>
+          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
+            The sponsor form on this site stores nothing. It puts your answers in a new email in
+            your own email app, and we receive them only if you send it.
+          </p>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
             <strong>3.3. Embedded Content from Other Websites</strong>
@@ -276,7 +292,7 @@ export default function PrivacyPolicy() {
               aggregate, cookie-free way that cannot be tied back to you. Session recording
               (Microsoft Clarity) and marketing tags (Meta Pixel) load only after you explicitly opt
               in, and that is true everywhere in the world, not only in those regions. You can
-              withdraw consent at any time via the Cookie Preferences link in the footer; this site
+              withdraw consent at any time via the Cookie settings link in the footer; this site
               then deletes the tracking cookies it set, Google&apos;s tags return to that
               cookie-free state, and Clarity and the Meta Pixel stop loading from your next page
               view.
@@ -313,10 +329,10 @@ export default function PrivacyPolicy() {
             and nothing follows you to your next visit. One thing does travel: if you arrived from
             an ad, the click identifier already in your link is carried between pages of this site
             so the ad can still be credited if you accept — until you do, it is stripped from what
-            the tags send. You can change your mind at any time via the Cookie Preferences link in
-            the footer. (Visitors in Switzerland are protected by Switzerland&apos;s Federal Act on
-            Data Protection (FADP) rather than the GDPR; the treatment described here is the same
-            either way.) See our{' '}
+            the tags send. You can change your mind at any time via the Cookie settings link in the
+            footer. (Visitors in Switzerland are protected by Switzerland&apos;s Federal Act on Data
+            Protection (FADP) rather than the GDPR; the treatment described here is the same either
+            way.) See our{' '}
             <Link href="/cookie-policy" className="text-[#0062cc] underline">
               Cookie Policy
             </Link>{' '}
@@ -372,8 +388,8 @@ export default function PrivacyPolicy() {
             honor the Global Privacy Control (GPC): if your browser or an extension sends that
             signal we treat it as an opt-out automatically, and you need do nothing else. Opting out
             stops advertising data sharing; it does not switch off the basic analytics we use to see
-            how the site performs, which you control separately through Cookie Preferences. Visitors
-            in the EEA, the UK and Switzerland are never opted in to begin with — nothing is shared
+            how the site performs, which you control separately through Cookie settings. Visitors in
+            the EEA, the UK and Switzerland are never opted in to begin with — nothing is shared
             there until you accept.
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
@@ -424,7 +440,7 @@ export default function PrivacyPolicy() {
             meaning, and we do not act on it. GPC opts you out of sale and sharing, not of basic
             analytics: outside the EEA, the UK and Switzerland analytics cookies are set
             automatically, and any visitor, anywhere, can turn them off at any time via the Cookie
-            Preferences link in the footer — we delete the cookies we set when you do. Session
+            settings link in the footer — we delete the cookies we set when you do. Session
             recording (Microsoft Clarity) and marketing (Meta Pixel) scripts never load unless you
             explicitly opt in.
           </p>
