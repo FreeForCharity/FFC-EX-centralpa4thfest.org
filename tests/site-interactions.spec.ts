@@ -77,3 +77,36 @@ for (const [path, slug] of ZEFFY_LINKS) {
     ).toBeAttached()
   })
 }
+
+test('sponsor form checks its fields, then offers the answers by email and to copy', async ({
+  page,
+}) => {
+  await page.goto('/sponsorship/')
+  const form = page.locator('form.react-form-contents')
+  const note = page.locator('.ffc-form-note')
+  await form.getByRole('button', { name: 'Submit' }).click()
+  await expect(note).toHaveText('Please fill in: Organization / Business Name.')
+
+  await form.getByLabel('Organization / Business Name').fill('Test Company')
+  await form.getByLabel('First Name').fill('Test')
+  await form.getByLabel('Last Name').fill('Person')
+  await form.getByLabel('Email').fill('test@example.com')
+  await form.getByLabel('Car Show').check()
+  await form.getByRole('button', { name: 'Submit' }).click()
+  await expect(note).toContainText('One more step')
+  await expect(note.getByRole('link', { name: 'Try again' })).toHaveAttribute(
+    'href',
+    /^mailto:sponsors@centralpa4thfest\.org\?subject=/
+  )
+  await expect(note.getByLabel('Your answers')).toHaveValue(/Test Company[\s\S]*Car Show/)
+})
+
+test('contact page gives each team its 4th Fest address', async ({ page }) => {
+  await page.goto('/contact/')
+  for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {
+    await expect(
+      page.locator(`main a[href="mailto:${team}@centralpa4thfest.org"]`).first()
+    ).toBeVisible()
+  }
+  await expect(page.locator('a[href*="@gmail.com"]')).toHaveCount(0)
+})

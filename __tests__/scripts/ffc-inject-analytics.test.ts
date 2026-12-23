@@ -175,7 +175,7 @@ describe('static page analytics loader', () => {
     )
     clickLink('https://www.zeffy.com/en-US/donation-form/x')
     clickLink('https://runsignup.com/Race/PA/UniversityPark/Firecracker4K4thFest')
-    clickLink('mailto:centralpa4thfest@gmail.com?subject=Hi&body=private%20answers')
+    clickLink('mailto:info@centralpa4thfest.org?subject=Hi&body=private%20answers')
     clickLink('tel:+18145551212')
     clickLink('https://notgivelively.org/')
     expect(events().map((e) => e.event)).toEqual([
@@ -186,7 +186,7 @@ describe('static page analytics loader', () => {
       'phone_click',
     ])
     expect(events()[0].link_text).toBe('Donate now')
-    expect(events()[3].link_url).toBe('mailto:centralpa4thfest@gmail.com')
+    expect(events()[3].link_url).toBe('mailto:info@centralpa4thfest.org')
   })
 
   it('turns form sends into events without the answers', async () => {

@@ -15,7 +15,7 @@ import pathlib
 import re
 import sys
 
-EMAIL = 'centralpa4thfest@gmail.com'
+EMAIL = 'info@centralpa4thfest.org'
 
 BODY = f'''
 <style>
@@ -28,8 +28,16 @@ BODY = f'''
     <div class="content">
       <div class="sqs-html-content">
         <h1 style="white-space: pre-wrap;">Contact us</h1>
-        <p class="sqsrte-large">Questions about the 4th Fest, sponsorship, volunteering or the fireworks? Email us and a board member will get back to you.</p>
-        <p class="sqsrte-large"><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+        <p class="sqsrte-large">Questions about the 4th Fest? Email the team that can answer and a volunteer will get back to you.</p>
+        <ul class="ffc-contact-teams">
+          <li>Sponsorship and donations: <a href="mailto:sponsors@centralpa4thfest.org">sponsors@centralpa4thfest.org</a></li>
+          <li>Volunteering: <a href="mailto:volunteer@centralpa4thfest.org">volunteer@centralpa4thfest.org</a></li>
+          <li>Firecracker 4K: <a href="mailto:4k@centralpa4thfest.org">4k@centralpa4thfest.org</a></li>
+          <li>Community Parade: <a href="mailto:parade@centralpa4thfest.org">parade@centralpa4thfest.org</a></li>
+          <li>Car show: <a href="mailto:carshow@centralpa4thfest.org">carshow@centralpa4thfest.org</a></li>
+          <li>Media and photos: <a href="mailto:communications@centralpa4thfest.org">communications@centralpa4thfest.org</a></li>
+          <li>Anything else: <a href="mailto:{EMAIL}">{EMAIL}</a></li>
+        </ul>
         <h3>Get involved</h3>
         <ul>
           <li><a href="../volunteer-opportunities/">Volunteer opportunities</a></li>
