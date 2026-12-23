@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 })
 
 // Update this date when the policy changes
-const LAST_UPDATED = 'August 30, 2026'
+const LAST_UPDATED = 'December 23, 2026'
 
 export default function CookiePolicy() {
   return (
@@ -197,7 +197,7 @@ export default function CookiePolicy() {
               Google Ad Grants search ads — you can stop that with the{' '}
               <strong>Do Not Sell or Share My Personal Information</strong> link in our footer or by
               sending a Global Privacy Control signal. Wherever you are, you can turn analytics off
-              at any time using the Cookie Preferences link in our footer, and we will delete the
+              at any time using the Cookie settings link in our footer, and we will delete the
               cookies listed below when you do.
             </p>
             <p className="text-sm text-[#666]">
@@ -430,15 +430,15 @@ export default function CookiePolicy() {
           </p>
           <ul className="list-disc list-inside space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Accept All:</strong> Allow all cookies including analytics and marketing
+              <strong>Accept:</strong> Allow all cookies including analytics and marketing
             </li>
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Decline All:</strong> Only essential cookies will be used
-            </li>
-            <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
-              <strong>Customize:</strong> Choose which types of cookies you want to allow
+              <strong>Decline:</strong> Only essential cookies will be used
             </li>
           </ul>
+          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
+            You can change your choice at any time with the Cookie settings link in the footer.
+          </p>
 
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500] mt-[1em]">
             <strong>4.2 Browser Settings</strong>
@@ -520,9 +520,9 @@ export default function CookiePolicy() {
             Track (DNT) is a separate, deprecated signal with no agreed meaning, and we do not act
             on it. GPC opts you out of sale and sharing, not of basic analytics: outside the EEA,
             the UK and Switzerland analytics cookies are set automatically, and you can turn them
-            off at any time via the Cookie Preferences link in the footer — we delete the cookies
-            this site set when you do. Session recording (Microsoft Clarity) and marketing tags
-            (Meta Pixel) load only after your explicit opt-in, everywhere in the world.
+            off at any time via the Cookie settings link in the footer — we delete the cookies this
+            site set when you do. Session recording (Microsoft Clarity) and marketing tags (Meta
+            Pixel) load only after your explicit opt-in, everywhere in the world.
           </p>
 
           {/* Section 6 */}

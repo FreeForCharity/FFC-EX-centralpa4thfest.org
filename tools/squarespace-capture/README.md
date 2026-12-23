@@ -37,6 +37,7 @@ cart links were pointed at `#`, and `xlink:href` on SVG icons became `href`.
 
 After the copy was merged, these scripts were run, in this order:
 
+- `review_fixes.py` holds the text fixes from the pre-cutover review rounds. It can run at any point.
 - `structured_data.py` adds schema.org JSON-LD: the charity (NGO) and site on every copied page, and the July 4, 2027 event on the home page (#130). Add a start time there once the schedule is set.
 - `site_redirects.py` turns the old Squarespace addresses (/home, /visitors,
   /events, /volunteer-2, /about-2, /new-dropdown, /2026-sponsorship-packages,

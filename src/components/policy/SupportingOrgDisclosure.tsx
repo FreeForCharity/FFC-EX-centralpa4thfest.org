@@ -88,8 +88,8 @@ export default function SupportingOrgDisclosure() {
           {analyticsEnabled ? (
             <>
               <strong>Analytics.</strong> Aggregate website analytics are collected through a tag
-              manager provisioned for this site, and only after you consent — see our Cookie Policy.
-              Declining leaves the tags unloaded.
+              manager provisioned for this site. Whether we ask before setting analytics cookies
+              depends on where you are, and you can decline them anywhere — see our Cookie Policy.
             </>
           ) : (
             <>
@@ -123,8 +123,8 @@ export default function SupportingOrgDisclosure() {
 
       <p className={p}>
         {supporter}&apos;s own policies govern its separate services, including the supporter and
-        volunteer accounts on its hub. Those are linked in the footer of this site and are distinct
-        from this policy, which covers {siteConfig.name} and this website only.
+        volunteer accounts on its hub. Those are separate from this policy, which covers{' '}
+        {siteConfig.name} and this website only.
       </p>
     </div>
   )

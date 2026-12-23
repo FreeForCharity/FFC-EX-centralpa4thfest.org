@@ -17,7 +17,12 @@
  * those regions too, unless the browser sends Global Privacy Control or the
  * visitor stored the FFC sale/share opt-out; ad personalisation stays denied.
  * A stored Accept or Decline is applied as a `consent update`, and Decline
- * clears the Analytics cookies.
+ * clears the Analytics and advertising cookies.
+ *
+ * The footer's "Do Not Sell or Share My Personal Information" link (the
+ * policies promise it) stores the opt-out, denies advertising at once and
+ * clears the advertising cookies. It is hidden in the page's HTML and shown
+ * here, so it never appears on a page where it would do nothing.
  *
  * Once Tag Manager is loaded, the loader also sends the site's conversion
  * events to the data layer (the container turns them into GA4 events):
@@ -95,6 +100,7 @@ export const EU_CONSENT_REGIONS = [
   'CH',
 ]
 export const SALE_SHARE_OPT_OUT_KEY = 'ffc-sale-share-opt-out'
+export const OPT_OUT_LINK_ID = 'ffc-sale-share-link'
 export const WAIT_FOR_UPDATE_MS = 500
 
 /** The loader's JavaScript for one container id. */
@@ -144,23 +150,46 @@ if(on('runsignup.com'))return['register_4k_click',{link_url:a.href,link_text:tex
 return null;
 }
 var FORMS={sponsor:'sponsor_form_send',volunteer:'volunteer_form_send',newsletter:'newsletter_signup'};
+var AD_COOKIES=/^(_gcl_.*|_gac_.*|_fbp|fr)$/;
 function apply(){
 var c=choice();
 if(!c)return;
 var a=c.analytics===true?'granted':'denied';
 var ads=c.marketing===true&&!adsDenied?'granted':'denied';
 gtag('consent','update',{analytics_storage:a,ad_storage:ads,ad_user_data:ads,ad_personalization:'denied',personalization_storage:'denied',functionality_storage:c.functional===true?'granted':'denied',security_storage:'granted'});
-if(a==='denied')clearCookies();
+if(a==='denied')clearCookies(/^(_ga|_ga_.*|_gid|_clck|_clsk)$/);
+if(ads==='denied')clearCookies(AD_COOKIES);
 }
-function clearCookies(){
+function clearCookies(names){
 var host=location.hostname.split('.');
 document.cookie.split(';').forEach(function(c){
 var n=c.split('=')[0].trim();
-if(n!=='_ga'&&n.indexOf('_ga_')!==0&&n!=='_gcl_au')return;
+if(!names.test(n))return;
 document.cookie=n+'=; path=/; max-age=0';
 for(var i=0;i<host.length-1;i++)document.cookie=n+'=; path=/; max-age=0; domain='+host.slice(i).join('.');
 });
 }
+var optOut=document.getElementById('${OPT_OUT_LINK_ID}');
+function showOptOut(){
+if(!optOut)return;
+optOut.parentNode.hidden=false;
+if(!adsDenied)return;
+var done=document.createElement('span');
+done.id=optOut.id;
+done.setAttribute('role','status');
+done.textContent='Advertising sharing is off';
+optOut.parentNode.replaceChild(done,optOut);
+optOut=done;
+}
+if(optOut)optOut.addEventListener('click',function(e){
+e.preventDefault();
+adsDenied=true;
+window.__ffcSaleShareOptOut=true;
+try{localStorage.setItem('${SALE_SHARE_OPT_OUT_KEY}','true');}catch(err){}
+gtag('consent','update',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+clearCookies(AD_COOKIES);
+showOptOut();
+});
 document.addEventListener('click',function(e){
 var t=e.target;
 if(t&&t.getAttribute&&t.getAttribute('data-ffc-consent'))apply();
@@ -172,6 +201,8 @@ document.addEventListener('ffc:form-send',function(e){
 var type=(e.detail&&e.detail.form)||'other';
 track(FORMS[type]||'form_send',{form_type:type});
 });
+if(adsDenied)clearCookies(AD_COOKIES);
+showOptOut();
 apply();
 window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
 var s=document.createElement('script');
