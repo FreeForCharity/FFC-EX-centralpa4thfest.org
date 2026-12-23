@@ -192,4 +192,23 @@ section[data-section-theme=''] .newsletter-form-header-description p {
     min-width: 0 !important;
     max-width: 100% !important;
   }
+  /* The legal text and the sign-up box share a grid column, so they touched. */
+  #footer-sections .fe-block-yui_3_17_2_1_1791735049473_1705 {
+    grid-column: 7 / 19 !important;
+  }
+}
+
+/* Cookie tables: without the template's spacing the columns ran together. */
+#ffc-policy-content th,
+#ffc-policy-content td {
+  padding: 6px 24px 6px 0;
+  text-align: left;
+  vertical-align: top;
+}
+@media (max-width: 767px) {
+  #ffc-policy-content th,
+  #ffc-policy-content td {
+    padding-right: 12px;
+    overflow-wrap: anywhere;
+  }
 }
