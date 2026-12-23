@@ -226,6 +226,15 @@ p[data-ffc='celebrations-zeffy'] {
   text-align: left !important;
 }
 
+/* The footer's legal text and sign-up box share a column of the grid, so the
+   email box could cover the end of a line. End the text one column sooner,
+   which also centers it under the logo. */
+@media (min-width: 1101px) {
+  #footer-sections .fe-block-yui_3_17_2_1_1791735049473_1705 {
+    grid-column: 9 / 19 !important;
+  }
+}
+
 /* On wide screens the footer's email box and button sit side by side, as on the
    original site. The replacement font is slightly wider, which pushed the
    button onto its own line. */

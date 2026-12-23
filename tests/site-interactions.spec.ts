@@ -148,6 +148,18 @@ test('phone menu folders work with the keyboard', async ({ page }) => {
   await expect(events).toBeFocused()
 })
 
+for (const width of [1150, 1300, 1440, 1600]) {
+  test(`footer sign-up box stays clear of the legal text at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/contact/')
+    const legal = page.locator('footer').getByText('is the public name of').first()
+    const box = page.locator('footer').getByLabel('Email Address')
+    const text = await legal.boundingBox()
+    const field = await box.boundingBox()
+    expect(text!.x + text!.width).toBeLessThanOrEqual(field!.x + 1)
+  })
+}
+
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')
   for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {
