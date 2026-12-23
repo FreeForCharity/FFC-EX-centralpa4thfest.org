@@ -5,7 +5,8 @@ import { GTM_ID } from '@/lib/analytics.config'
 const PAGE =
   '<html><head></head><body><div id="ffc-cookie-notice">' +
   '<button data-ffc-consent="accept"></button><button data-ffc-consent="decline"></button>' +
-  '</div></body></html>'
+  '</div><p><span hidden> | <a href="#" id="ffc-sale-share-link">Do Not Sell or Share</a></span></p>' +
+  '</body></html>'
 
 const load = () => import('../../scripts/ffc-inject-analytics.mjs')
 
@@ -152,6 +153,30 @@ describe('static page analytics loader', () => {
       ad_user_data: 'denied',
     })
     expect(document.cookie).not.toContain('_ga')
+  })
+
+  it('shows the opt-out link, and using it stops advertising sharing and clears its cookies', async () => {
+    await startPage()
+    const link = document.getElementById('ffc-sale-share-link')!
+    expect(link.closest('[hidden]')).toBeNull()
+    document.cookie = '_gcl_au=1.1; path=/'
+    document.cookie = '_ga=GA1.1.1; path=/'
+    link.click()
+    expect(localStorage.getItem('ffc-sale-share-opt-out')).toBe('true')
+    expect(updates().pop()![2]).toMatchObject({ ad_storage: 'denied', ad_user_data: 'denied' })
+    expect(document.cookie).not.toContain('_gcl_au')
+    expect(document.cookie).toContain('_ga=')
+    const done = document.getElementById('ffc-sale-share-link')!
+    expect(done.tagName).toBe('SPAN')
+    expect(done.textContent).toBe('Advertising sharing is off')
+  })
+
+  it('tells a visitor who already opted out that sharing is off', async () => {
+    localStorage.setItem('ffc-sale-share-opt-out', 'true')
+    await startPage()
+    expect(document.getElementById('ffc-sale-share-link')!.textContent).toBe(
+      'Advertising sharing is off'
+    )
   })
 
   const layer = () => (window as unknown as { dataLayer: Record<string, unknown>[] }).dataLayer
