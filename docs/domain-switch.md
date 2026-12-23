@@ -34,10 +34,13 @@ There is no AAAA, CAA or DS record today, and none is needed.
 
 ## Before the day
 
-1. Someone reads info@centralpa4thfest.org, or it forwards to a person. The contact page, the policy
+1. Zeffy takes payments (#174). The new site sends every donation, ticket and registration there, and
+   on December 23 its pages still said the campaign isn't ready to accept payments. The current site
+   uses Give Lively, so donations would stop at the switch.
+2. Someone reads info@centralpa4thfest.org, or it forwards to a person. The contact page, the policy
    pages and `security.txt` give that address.
-2. Save the zone with workflow 109 and full pictures of the live pages.
-3. Take a second Squarespace backup of anything new since December 19 (#134).
+3. Save the zone with workflow 109 and full pictures of the live pages.
+4. Take a second Squarespace backup of anything new since December 19 (#134).
 
 ## The switch
 
@@ -69,6 +72,7 @@ about an hour. Pick a quiet time. Clarke is needed for two approvals a few minut
   `http://` and `http://www.` all forward to it.
 - Settings, Pages shows the domain with "Enforce HTTPS" on.
 - The naked domain has exactly GitHub's four A records.
+- Donate opens Zeffy's form with no notice about payments.
 - A test email to and from a 4th Fest address arrives.
 - `/2026-sponsorship-packages`, `/-gallery` and `/dayof` still land on a page.
 - Submit `https://centralpa4thfest.org/sitemap.xml` in Search Console (#131), and run the link check
