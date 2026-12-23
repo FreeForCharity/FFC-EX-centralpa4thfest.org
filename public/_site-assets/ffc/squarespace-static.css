@@ -175,3 +175,21 @@ section[data-section-theme=''] .newsletter-form-header-description p {
 #ffc-policy-content li a {
   text-decoration: underline;
 }
+
+/* On tablets the footer's sign-up box is wider than its column and ran off the
+   right edge of the screen, over the legal text. Stack the box and button. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  #footer-sections .newsletter-form-fields-wrapper,
+  #footer-sections .newsletter-form-field-wrapper,
+  #footer-sections .newsletter-form-button-wrapper {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  #footer-sections .newsletter-form-field-element {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
