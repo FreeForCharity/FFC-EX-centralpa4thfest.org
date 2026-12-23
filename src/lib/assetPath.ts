@@ -4,7 +4,7 @@
  * When deployed to GitHub Pages at freeforcharity.github.io/FFC-EX-centralpa4thfest.org/,
  * all assets need to be prefixed with the repository name.
  *
- * For the custom domain (www.centralpa4thfest.org, after cutover), no basePath is needed.
+ * For the custom domain (centralpa4thfest.org), no basePath is needed.
  *
  * @param path - The asset path starting with /
  * @returns The full asset path including basePath if configured

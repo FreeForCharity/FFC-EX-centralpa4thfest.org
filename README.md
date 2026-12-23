@@ -204,7 +204,7 @@ See [TESTING.md](./TESTING.md) for the full testing guide.
 
 ## Deployment
 
-- **Preview site**: [https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/](https://freeforcharity.github.io/FFC-EX-centralpa4thfest.org/) (moves to https://www.centralpa4thfest.org at cutover, #28)
+- **Website**: https://centralpa4thfest.org (how the domain was switched, and the way back: [docs/domain-switch.md](./docs/domain-switch.md))
 - **GitHub Pages**: Automated via GitHub Actions on push to `main`
 - **Static export**: `output: 'export'` in `next.config.ts`
 

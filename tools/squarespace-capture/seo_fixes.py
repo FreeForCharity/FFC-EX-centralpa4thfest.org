@@ -53,12 +53,12 @@ def add_description(page_html: str, text: str) -> str:
 
 def slash_canonicals(page_html: str) -> str:
     page_html = re.sub(
-        r'((?:rel="canonical" href|property="og:url" content)="https://www\.centralpa4thfest\.org)"',
+        r'((?:rel="canonical" href|property="og:url" content)="https://(?:www\.)?centralpa4thfest\.org)"',
         r'\1/"',
         page_html,
     )
     return re.sub(
-        r'((?:rel="canonical" href|property="og:url" content)="https://www\.centralpa4thfest\.org/[^"?#]*[^/"?#])"',
+        r'((?:rel="canonical" href|property="og:url" content)="https://(?:www\.)?centralpa4thfest\.org/[^"?#]*[^/"?#])"',
         r'\1/"',
         page_html,
     )
