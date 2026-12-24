@@ -127,7 +127,7 @@ test.describe('sponsor pop-up', () => {
     await page.route('https://www.zeffy.com/**', (route) =>
       route.fulfill({
         contentType: 'text/html',
-        body: `<button onclick="parent.postMessage({ id: 'zeffy-iframe', close: true }, '*')">Done</button>`,
+        body: `<button onpointermove="this.dataset.ready = 'yes'" onclick="parent.postMessage({ id: 'zeffy-iframe', close: true }, '*')">Done</button>`,
       })
     )
     await page.goto('/sponsorship/')
@@ -164,7 +164,14 @@ test.describe('sponsor pop-up', () => {
       await expect(dialog).toHaveCount(0)
 
       await button.click()
-      await frame.contentFrame().getByRole('button', { name: 'Done' }).click()
+      const done = frame.contentFrame().getByRole('button', { name: 'Done' })
+      // For a moment after a frame from another site appears, Chromium gives mouse
+      // events to the page around it. Wait until the form gets them, then click once.
+      await expect(async () => {
+        await done.hover()
+        await expect(done).toHaveAttribute('data-ready', 'yes', { timeout: 200 })
+      }).toPass({ timeout: 5000 })
+      await done.click()
       await expect(dialog).toHaveCount(0)
       expect(context.pages()).toHaveLength(1)
     })
@@ -251,6 +258,9 @@ test('phone menu folders work with the keyboard', async ({ page }) => {
   await page.goto('/')
   await page.locator('.header-burger-btn:visible').press('Enter')
   const events = page.locator('.header-menu a[data-folder-id="/events"]')
+  // press() does not wait: a key sent before the menu shows goes to the menu
+  // button, which still has focus, and closes the menu again.
+  await expect(events).toBeVisible()
   await events.press('Enter')
   const folder = page.locator('.header-menu-nav-folder[data-folder="/events"]')
   await expect(folder.getByRole('link', { name: 'Back' })).toBeFocused()
