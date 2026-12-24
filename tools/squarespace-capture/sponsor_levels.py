@@ -284,6 +284,7 @@ OPPORTUNITIES = [
                 'Support the volunteers who make 4th Fest possible. Your sponsorship funds '
                 'essential supplies before and during the event, including sunscreen, water, '
                 'meals, t-shirts, and the official volunteer appreciation picnic. '
+                'After you sign up, we plan your recognition with you. '
                 + pick('Volunteer and Crew Support sponsor'),
                 SPONSOR, 'Support the volunteers',
             ),
