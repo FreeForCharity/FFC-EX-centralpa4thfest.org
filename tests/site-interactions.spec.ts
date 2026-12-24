@@ -177,15 +177,28 @@ test.describe('sponsor pop-up', () => {
     })
   }
 
-  test('says which option to pick in the sponsor form', async ({ page }) => {
-    await page.getByRole('link', { name: 'Sponsor a firework shell' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Firework Shell Sponsor' })
-    await expect(dialog).toContainText('pick “Firework Shell sponsor.”')
-    await expect(dialog.locator('iframe')).toHaveAttribute(
-      'src',
-      'https://www.zeffy.com/embed/ticketing/sponsor-the-2027-centennial-4th-fest?modal=true'
-    )
-  })
+  // These names must match the options in the Zeffy sponsor form.
+  for (const [button, option] of [
+    ['Become a Heritage Leader', 'Heritage Leader sponsor'],
+    ['Sponsor a firework shell', 'Firework Shell sponsor'],
+    ['Present the 4K', 'Firecracker 4K Presenting Sponsor'],
+    ['Sponsor the 4K pace car', 'Firecracker 4K Pace Car Sponsor'],
+    ['Sponsor the 4K handouts', 'Firecracker 4K Race Handouts Sponsor'],
+    ['Become a 4K event sponsor', 'Firecracker 4K Event Sponsor'],
+    ['Present the car show', 'Car Show Presenting Sponsor'],
+    ['Support the car show', 'Car Show Event Supporter'],
+    ['Sponsor the celebrations', 'Celebrations and Entertainment Sponsor'],
+  ]) {
+    test(`says to pick ${option} in the sponsor form`, async ({ page }) => {
+      await page.getByRole('link', { name: button, exact: true }).click()
+      const dialog = page.locator('dialog.ffc-zeffy')
+      await expect(dialog).toContainText(`pick “${option}.”`)
+      await expect(dialog.locator('iframe')).toHaveAttribute(
+        'src',
+        'https://www.zeffy.com/embed/ticketing/sponsor-the-2027-centennial-4th-fest?modal=true'
+      )
+    })
+  }
 })
 
 test('the yearly cost of one admin adds up', async ({ page }) => {
