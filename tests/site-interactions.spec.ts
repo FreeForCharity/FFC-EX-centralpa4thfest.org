@@ -63,6 +63,9 @@ const ZEFFY_LINKS: [string, string][] = [
   ['/fireworks/', 'centennial-vip-fireworks-viewing-july-4--2027'],
   ['/fireworks/', '100-for-100-light-up-the-centennial'],
   ['/sponsorship/', 'sponsor-the-2027-centennial-4th-fest'],
+  ['/sponsorship/', 'tech-enablement'],
+  ['/sponsorship/', 'friends-of-4th-fest-membership'],
+  ['/sponsorship/', '4th-fest-centennial-shop'],
   ['/celebrations/', '2027-vendor-and-food-booths'],
   ['/celebrations/', 'centennial-online-auction'],
   ['/', '4th-fest-centennial-shop'],
@@ -77,6 +80,44 @@ for (const [path, slug] of ZEFFY_LINKS) {
     ).toBeAttached()
   })
 }
+
+// Every level and opportunity has its own button. The sponsor form can't open at
+// one option, so those share a link; the tech form's links carry the amount.
+const SPONSOR_FORM = /zeffy\.com\/en-US\/ticketing\/sponsor-the-2027-centennial-4th-fest$/
+const TECH_FORM = 'zeffy\\.com/en-US/donation-form/tech-enablement\\?amount='
+const SPONSOR_BUTTONS: [string, RegExp][] = [
+  ['Become a Keystone Partner', SPONSOR_FORM],
+  ['Become a Heritage Leader', SPONSOR_FORM],
+  ['Become a Valley Champion', SPONSOR_FORM],
+  ['Become a Community Pioneer', SPONSOR_FORM],
+  ['Become a Great Neighbor', SPONSOR_FORM],
+  ['Become the Presenting Tech Partner', new RegExp(`${TECH_FORM}10000$`)],
+  ['Become a Website & Kiosk Partner', new RegExp(`${TECH_FORM}5000$`)],
+  ['Become a Newsletter & Digital Partner', new RegExp(`${TECH_FORM}2500$`)],
+  ['Become a Tech Crew Partner', new RegExp(`${TECH_FORM}500$`)],
+  ['Sponsor the Grand Finale', SPONSOR_FORM],
+  ['Sponsor a firework shell', SPONSOR_FORM],
+  ['Present the 4K', SPONSOR_FORM],
+  ['Sponsor the 4K pace car', SPONSOR_FORM],
+  ['Sponsor the 4K handouts', SPONSOR_FORM],
+  ['Become a 4K event sponsor', SPONSOR_FORM],
+  ['Present the car show', SPONSOR_FORM],
+  ['Support the car show', SPONSOR_FORM],
+  ['Sponsor the VIP viewing area', SPONSOR_FORM],
+  ['Sponsor the celebrations', SPONSOR_FORM],
+  ['Support the volunteers', SPONSOR_FORM],
+  ['See parade sponsorships', /freedomrisingusa\.org\/parade-brief$/],
+]
+
+test('/sponsorship/ has a working button for every sponsor level', async ({ page }) => {
+  await page.goto('/sponsorship/')
+  for (const [name, href] of SPONSOR_BUTTONS) {
+    const link = page.getByRole('link', { name, exact: true })
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('href', href)
+  }
+  await expect(page.locator('a[href*="sweepstakes"]')).toHaveCount(0)
+})
 
 test('sponsor form checks its fields, then offers the answers by email and to copy', async ({
   page,
