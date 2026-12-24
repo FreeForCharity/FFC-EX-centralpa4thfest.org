@@ -4,7 +4,7 @@
 The capture made every URL relative so the copy works under the GitHub Pages
 base path. Social sites (Facebook, X, LinkedIn, iMessage) ignore a relative
 og:image, so link previews showed no picture. The copied pages' canonical and
-og:url already name https://www.centralpa4thfest.org/, so the images use that
+og:url already name https://centralpa4thfest.org/, so the images use that
 origin too; they resolve once the domain points at this site (#28).
 
 Idempotent. Run from the repo root:  python3 tools/squarespace-capture/absolute_social_images.py
@@ -13,7 +13,7 @@ import pathlib
 import posixpath
 import re
 
-ORIGIN = "https://www.centralpa4thfest.org"
+ORIGIN = "https://centralpa4thfest.org"
 PUBLIC = pathlib.Path("public")
 TAG = re.compile(
     r'(<meta\b[^>]*(?:property|name)="(?:og:image(?::secure_url)?|twitter:image)"[^>]*content=")([^"]+)(")'

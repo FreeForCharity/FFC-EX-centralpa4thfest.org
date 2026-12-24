@@ -6,7 +6,7 @@ The home page also gets the July 4, 2027 Centennial event, so Google can show
 it in event results. The event has a date but no start time yet: add one here
 when the schedule is set, and run this again.
 
-URLs use the www address, the same as the pages' canonical links, so they are
+URLs use the naked domain, the same as the pages' canonical links, so they are
 right from cutover on.
 
     python3 tools/squarespace-capture/structured_data.py public
@@ -19,7 +19,7 @@ import pathlib
 import re
 import sys
 
-SITE = 'https://www.centralpa4thfest.org'
+SITE = 'https://centralpa4thfest.org'
 ORG_ID = f'{SITE}/#organization'
 LOGO = f'{SITE}/_site-assets/images.squarespace-cdn.com/4thFest_Logo-badebd1bc6.webp'
 PHOTO = f'{SITE}/_site-assets/static1.squarespace.com/Kevin-Reilly-4thFest2023_Fireworks-0766635a52.jpg'
