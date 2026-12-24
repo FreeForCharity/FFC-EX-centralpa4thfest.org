@@ -226,6 +226,116 @@ p[data-ffc='celebrations-zeffy'] {
   text-align: left !important;
 }
 
+/* Sponsor page: a card and a Zeffy button for each level
+   (tools/squarespace-capture/sponsor_levels.py). */
+.ffc-sponsor {
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 48px 4vw;
+  text-align: left;
+}
+.ffc-sponsor h2 {
+  margin: 0 0 0.6em;
+}
+.ffc-sponsor ul + h2 {
+  margin-top: 1.6em;
+}
+.ffc-sponsor ul {
+  display: grid;
+  gap: 24px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ffc-sponsor li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid #c9d3e0;
+  border-top: 5px solid #0a55a4;
+  border-radius: 6px;
+  background: #fff;
+  scroll-margin-top: 140px;
+}
+.ffc-sponsor-levels {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+@media (min-width: 1100px) {
+  .ffc-sponsor-levels {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px !important;
+  }
+  .ffc-sponsor-levels li {
+    padding: 20px 14px;
+  }
+}
+/* Two columns that fill top to bottom, so a short card leaves no empty box
+   beside a long one. */
+.ffc-sponsor ul.ffc-sponsor-cards {
+  display: block;
+  columns: 2 440px;
+  column-gap: 24px;
+}
+.ffc-sponsor-cards li {
+  display: block;
+  margin-bottom: 24px;
+  break-inside: avoid;
+}
+.ffc-sponsor-more {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+.ffc-sponsor li h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.ffc-sponsor li h4 {
+  margin: 0 0 0.3em;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+.ffc-sponsor li h4 span {
+  display: block;
+}
+.ffc-sponsor li p {
+  margin: 0.5em 0 1em;
+}
+.ffc-sponsor li p.ffc-sponsor-amount {
+  margin: 0.3em 0 1em;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.ffc-sponsor-cards h3 + .ffc-sponsor-option {
+  margin-top: 16px;
+}
+.ffc-sponsor-option {
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid #c9d3e0;
+}
+.ffc-sponsor li .ffc-sponsor-note {
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid #c9d3e0;
+}
+/* Buttons line up along the bottom of a row of small cards. */
+.ffc-sponsor-levels a.sqs-block-button-element,
+.ffc-sponsor-more a.sqs-block-button-element {
+  margin-top: auto;
+}
+.ffc-sponsor a.sqs-block-button-element {
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
+  padding: 0.9em 1.2em;
+  text-align: center;
+  white-space: normal;
+}
+
 /* The footer's legal text and sign-up box share a column of the grid, so the
    email box could cover the end of a line. End the text one column sooner,
    which also centers it under the logo. */
