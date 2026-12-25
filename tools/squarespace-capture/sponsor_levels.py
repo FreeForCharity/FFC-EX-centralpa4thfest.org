@@ -57,11 +57,6 @@ def pick(option):
     return f'In the form, pick “{option}.”'
 
 
-NO_OPTION = (
-    'In the form, pick the recognition level that matches your amount, then email '
-    f'{EMAIL} to say it is for the {{}}.'
-)
-
 # The three kinds of sponsorship: title, amount, what you support, what you get,
 # how you pay, link to the section, label.
 KINDS = [
@@ -189,32 +184,35 @@ OPPORTUNITIES = [
                 'Presenting Sponsor', '$10,000',
                 'Put your name on the race itself. ' + GET + 'your company name in all promotions and marketing associated with the Firecracker '
                 '4K race, your logo on our race t-shirt co-branded with 4th Fest, and '
-                'complimentary VIP experiences and race entries.',
+                'complimentary VIP experiences and race entries. '
+                + pick('Firecracker 4K Presenting Sponsor'),
                 SPONSOR, 'Present the 4K',
             ),
             (
                 'Pace Car Sponsor', '$5,000',
                 'Sponsor the pace car as it guides runners and walkers through the scenic '
                 'University Park route. ' + GET + 'your logo on the pace car, pre- and post-race '
-                'announcements to thousands of participants and spectators, and social media posts.',
+                'announcements to thousands of participants and spectators, and social media posts. '
+                + pick('Firecracker 4K Pace Car Sponsor'),
                 SPONSOR, 'Sponsor the 4K pace car',
             ),
             (
                 'Race Handouts Sponsor', '$2,500',
                 'Sponsor fun and engaging handouts, including cowbells and American flags. These '
                 'bring lots of smiles and make the start/finish line an energetic and fun '
-                'atmosphere. After you sign up, we plan your recognition with you.',
+                'atmosphere. After you sign up, we plan your recognition with you. '
+                + pick('Firecracker 4K Race Handouts Sponsor'),
                 SPONSOR, 'Sponsor the 4K handouts',
             ),
             (
                 'Event Sponsor', '$500 – $2,500',
                 'Historically our most popular option. ' + GET + 'your logo on our race '
-                'participants’ t-shirts, race entries, and VIP passes.',
+                'participants’ t-shirts, race entries, and VIP passes. '
+                + pick('Firecracker 4K Event Sponsor'),
                 SPONSOR, 'Become a 4K event sponsor',
             ),
         ],
-        pick('Firecracker 4K sponsor')
-        + f' Then email {EMAIL} to say which 4K sponsorship you chose.',
+        None,
     ),
     (
         'car-show-sponsors',
@@ -227,17 +225,19 @@ OPPORTUNITIES = [
                 'Be the presenting sponsor of the cruise-in car show and connect directly '
                 'with car show enthusiasts and event-goers. ' + GET + 'your business on on-site '
                 'signage and brand activation, flyers, and dash placards, and in all promotion and '
-                'marketing for the car show, through the lead-up and on the day.',
+                'marketing for the car show, through the lead-up and on the day. '
+                + pick('Car Show Presenting Sponsor'),
                 SPONSOR, 'Present the car show',
             ),
             (
                 'Event Supporter', '$500 – $5,000',
                 'Become an event supporter of the cruise-in car show and help us grow this '
-                'exciting feature of 4th Fest. After you sign up, we plan your recognition with you.',
+                'exciting feature of 4th Fest. After you sign up, we plan your recognition with you. '
+                + pick('Car Show Event Supporter'),
                 SPONSOR, 'Support the car show',
             ),
         ],
-        NO_OPTION.format('car show'),
+        None,
     ),
     (
         'vip-viewing-sponsor',
@@ -267,11 +267,12 @@ OPPORTUNITIES = [
                 'Sponsor celebrations like our legendary free hot dog giveaway, the giant cake, '
                 'and giveaways around the festival. Sponsor music and entertainment for the '
                 'afternoon as family and friends from across the region enjoy the day and begin to '
-                'settle in for the fireworks. After you sign up, we plan your recognition with you.',
+                'settle in for the fireworks. After you sign up, we plan your recognition with you. '
+                + pick('Celebrations and Entertainment Sponsor'),
                 SPONSOR, 'Sponsor the celebrations',
             ),
         ],
-        NO_OPTION.format('celebrations'),
+        None,
     ),
     (
         'volunteer-crew-sponsor',
@@ -388,7 +389,7 @@ def levels_html():
     cards = '\n'.join(
         f'<li class="ffc-sponsor-level"><h3>{name}</h3>{amount(price)}<p>{who}</p>'
         f'<p><strong>The same amount can also sponsor</strong> {same}</p>'
-        + button(SPONSOR, label, name, f'{price}. {pick(name)}')
+        + button(SPONSOR, label, name, f'{price}. {pick(name + " sponsor")}')
         + '</li>'
         for name, price, who, same, label in LEVELS
     )
