@@ -1,3 +1,9 @@
+/**
+ * @jest-environment-options {"url": "https://www.centralpa4thfest.org/"}
+ *
+ * A production host, because the loader treats localhost as internal
+ * (localhost is covered in ffc-inject-analytics-automated.test.ts).
+ */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { GTM_ID } from '@/lib/analytics.config'
@@ -245,5 +251,16 @@ describe('static page analytics loader', () => {
     expect(localStorage.getItem('ffc-internal')).toBeNull()
     expect(layer() ?? []).not.toContainEqual({ traffic_type: 'internal' })
     window.history.replaceState(null, '', '/')
+  })
+
+  it('marks automated browsers (navigator.webdriver) as internal', async () => {
+    Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true })
+    try {
+      ;(window as unknown as { dataLayer?: unknown[] }).dataLayer = undefined
+      await startPage()
+      expect(layer()).toContainEqual({ traffic_type: 'internal' })
+    } finally {
+      Object.defineProperty(navigator, 'webdriver', { value: false, configurable: true })
+    }
   })
 })
