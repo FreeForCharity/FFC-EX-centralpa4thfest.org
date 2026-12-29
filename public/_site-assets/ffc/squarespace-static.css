@@ -336,6 +336,195 @@ p[data-ffc='celebrations-zeffy'] {
   white-space: normal;
 }
 
+/* Sponsor page: the three kinds, the package list and the tech appeal. */
+.ffc-sponsor h2[id],
+.ffc-sponsor-tech {
+  scroll-margin-top: 140px;
+}
+.ffc-sponsor-kinds,
+.ffc-sponsor-techlevels {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.ffc-sponsor dl {
+  margin: 0 0 1.2em;
+}
+.ffc-sponsor dt {
+  margin-top: 0.9em;
+  font-weight: 700;
+}
+.ffc-sponsor dd {
+  margin: 0.2em 0 0;
+}
+.ffc-sponsor .ffc-sponsor-jump {
+  margin-top: auto;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.ffc-sponsor ul.ffc-sponsor-package,
+.ffc-sponsor ul.ffc-sponsor-scale {
+  display: block;
+  margin: 1em 0 1.4em;
+  padding-left: 1.3em;
+  list-style: disc;
+}
+.ffc-sponsor-package li,
+.ffc-sponsor-scale li {
+  display: list-item;
+  padding: 0 0 0.5em;
+  border: 0;
+  background: none;
+}
+.ffc-sponsor-tech {
+  margin: 56px 0;
+  padding: clamp(20px, 4vw, 48px);
+  border-radius: 8px;
+  background: #eaf1fa;
+}
+.ffc-sponsor-appeal {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 900px) {
+  .ffc-sponsor-appeal {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+}
+.ffc-sponsor-appeal img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.ffc-sponsor p.ffc-sponsor-lead {
+  margin-top: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ffc-sponsor table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ffc-sponsor caption {
+  padding-bottom: 0.5em;
+  font-weight: 700;
+  text-align: left;
+}
+.ffc-sponsor th,
+.ffc-sponsor td {
+  padding: 0.6em 0;
+  border-top: 1px solid #b4c4d8;
+  text-align: left;
+  vertical-align: top;
+}
+.ffc-sponsor th span {
+  display: block;
+  font-weight: 400;
+}
+.ffc-sponsor td {
+  padding-left: 1em;
+  font-weight: 700;
+  text-align: right;
+}
+.ffc-sponsor tfoot th,
+.ffc-sponsor tfoot td {
+  border-top: 3px solid #0a55a4;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.ffc-sponsor p.ffc-sponsor-small {
+  font-size: 0.9rem;
+}
+.ffc-sponsor-techlevels a.sqs-block-button-element {
+  margin-top: auto;
+}
+
+/* A Zeffy form open over the page (zeffy-popup.js). */
+.ffc-zeffy-open {
+  overflow: hidden;
+}
+.ffc-zeffy {
+  box-sizing: border-box;
+  width: min(1100px, 94vw);
+  max-width: none;
+  height: 92vh;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+}
+.ffc-zeffy[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ffc-zeffy::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+.ffc-zeffy-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #c9d3e0;
+}
+.ffc-zeffy .ffc-zeffy-title {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+.ffc-zeffy .ffc-zeffy-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.ffc-zeffy-note a {
+  color: #0a55a4;
+  text-decoration: underline;
+}
+.ffc-zeffy-close {
+  align-self: start;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 4px;
+  background: #0a55a4;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ffc-zeffy-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+/* Sits behind the form until it appears. */
+.ffc-zeffy-body p {
+  margin: 0;
+  padding: 24px 18px;
+}
+.ffc-zeffy-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+@media (max-width: 768px) {
+  .ffc-zeffy {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
 /* The footer's legal text and sign-up box share a column of the grid, so the
    email box could cover the end of a line. End the text one column sooner,
    which also centers it under the logo. */

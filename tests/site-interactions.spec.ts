@@ -95,6 +95,7 @@ const SPONSOR_BUTTONS: [string, RegExp][] = [
   ['Become a Website & Kiosk Partner', new RegExp(`${TECH_FORM}5000$`)],
   ['Become a Newsletter & Digital Partner', new RegExp(`${TECH_FORM}2500$`)],
   ['Become a Tech Crew Partner', new RegExp(`${TECH_FORM}500$`)],
+  ['Sponsor an admin', new RegExp(`${TECH_FORM}500$`)],
   ['Sponsor the Grand Finale', SPONSOR_FORM],
   ['Sponsor a firework shell', SPONSOR_FORM],
   ['Present the 4K', SPONSOR_FORM],
@@ -112,11 +113,101 @@ const SPONSOR_BUTTONS: [string, RegExp][] = [
 test('/sponsorship/ has a working button for every sponsor level', async ({ page }) => {
   await page.goto('/sponsorship/')
   for (const [name, href] of SPONSOR_BUTTONS) {
-    const link = page.getByRole('link', { name, exact: true })
+    // The first section also has a jump link named "Sponsor an admin".
+    const link = page.locator('a[data-ffc="sponsor-level"]').getByText(name, { exact: true })
     await expect(link).toBeVisible()
     await expect(link).toHaveAttribute('href', href)
   }
   await expect(page.locator('a[href*="sweepstakes"]')).toHaveCount(0)
+})
+
+// Zeffy blocks automated browsers, so a stand-in page answers for its form.
+test.describe('sponsor pop-up', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route('https://www.zeffy.com/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: `<button onpointermove="this.dataset.ready = 'yes'" onclick="parent.postMessage({ id: 'zeffy-iframe', close: true }, '*')">Done</button>`,
+      })
+    )
+    await page.goto('/sponsorship/')
+  })
+
+  for (const width of [1300, 390]) {
+    test(`opens the form over the page and closes at ${width}px`, async ({ page, context }) => {
+      await page.setViewportSize({ width, height: 800 })
+      const button = page.getByRole('link', { name: 'Become a Tech Crew Partner' })
+      const dialog = page.getByRole('dialog', { name: 'Tech Crew Partner' })
+      const frame = dialog.locator('iframe')
+
+      await button.click()
+      await expect(dialog).toContainText('check that the form says yearly before you pay')
+      await expect(frame).toHaveAttribute(
+        'src',
+        'https://www.zeffy.com/embed/donation-form/tech-enablement?amount=500&modal=true'
+      )
+      await expect(dialog.getByRole('link', { name: 'new tab' })).toHaveAttribute(
+        'href',
+        new RegExp(`${TECH_FORM}500$`)
+      )
+      const box = await dialog.boundingBox()
+      expect(box!.x).toBeGreaterThanOrEqual(0)
+      expect(box!.x + box!.width).toBeLessThanOrEqual(width)
+      expect(box!.y + box!.height).toBeLessThanOrEqual(800)
+
+      await dialog.getByRole('button', { name: 'Close' }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(button).toBeFocused()
+
+      await button.click()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+
+      await button.click()
+      const done = frame.contentFrame().getByRole('button', { name: 'Done' })
+      // For a moment after a frame from another site appears, Chromium gives mouse
+      // events to the page around it. Wait until the form gets them, then click once.
+      await expect(async () => {
+        await done.hover()
+        await expect(done).toHaveAttribute('data-ready', 'yes', { timeout: 200 })
+      }).toPass({ timeout: 5000 })
+      await done.click()
+      await expect(dialog).toHaveCount(0)
+      expect(context.pages()).toHaveLength(1)
+    })
+  }
+
+  // These names must match the options in the Zeffy sponsor form.
+  for (const [button, option] of [
+    ['Become a Heritage Leader', 'Heritage Leader sponsor'],
+    ['Sponsor a firework shell', 'Firework Shell sponsor'],
+    ['Present the 4K', 'Firecracker 4K Presenting Sponsor'],
+    ['Sponsor the 4K pace car', 'Firecracker 4K Pace Car Sponsor'],
+    ['Sponsor the 4K handouts', 'Firecracker 4K Race Handouts Sponsor'],
+    ['Become a 4K event sponsor', 'Firecracker 4K Event Sponsor'],
+    ['Present the car show', 'Car Show Presenting Sponsor'],
+    ['Support the car show', 'Car Show Event Supporter'],
+    ['Sponsor the celebrations', 'Celebrations and Entertainment Sponsor'],
+  ]) {
+    test(`says to pick ${option} in the sponsor form`, async ({ page }) => {
+      await page.getByRole('link', { name: button, exact: true }).click()
+      const dialog = page.locator('dialog.ffc-zeffy')
+      await expect(dialog).toContainText(`pick “${option}.”`)
+      await expect(dialog.locator('iframe')).toHaveAttribute(
+        'src',
+        'https://www.zeffy.com/embed/ticketing/sponsor-the-2027-centennial-4th-fest?modal=true'
+      )
+    })
+  }
+})
+
+test('the yearly cost of one admin adds up', async ({ page }) => {
+  await page.goto('/sponsorship/')
+  const dollars = (texts: string[]) => texts.map((t) => Number(t.replace('$', '')))
+  const table = page.locator('#centennial-tech-partners table')
+  const costs = dollars(await table.locator('tbody td').allTextContents())
+  const [total] = dollars(await table.locator('tfoot td').allTextContents())
+  expect(costs.reduce((a, b) => a + b, 0)).toBe(total)
 })
 
 test('sponsor form checks its fields, then offers the answers by email and to copy', async ({
@@ -180,6 +271,9 @@ test('phone menu folders work with the keyboard', async ({ page }) => {
   await page.goto('/')
   await page.locator('.header-burger-btn:visible').press('Enter')
   const events = page.locator('.header-menu a[data-folder-id="/events"]')
+  // press() does not wait: a key sent before the menu shows goes to the menu
+  // button, which still has focus, and closes the menu again.
+  await expect(events).toBeVisible()
   await events.press('Enter')
   const folder = page.locator('.header-menu-nav-folder[data-folder="/events"]')
   await expect(folder.getByRole('link', { name: 'Back' })).toBeFocused()
