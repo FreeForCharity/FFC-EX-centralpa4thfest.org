@@ -114,8 +114,8 @@
       box.setAttribute('role', 'status');
       box.style.cssText =
         'margin-top:12px;font-size:1rem;line-height:1.5' + (body ? ';text-align:center' : '');
-      (body || form).insertAdjacentElement('afterend', box);
     }
+    (form.querySelector('.newsletter-form-body') || form).insertAdjacentElement('afterend', box);
     box.innerHTML = html;
     return box;
   }
@@ -124,6 +124,9 @@
   function fix(form, field, text) {
     var box = note(form, '');
     box.textContent = text;
+    // Beside the field: under a long form nobody would see it.
+    var item = !form.classList.contains('newsletter-form') && field.closest('.form-item');
+    if (item) item.appendChild(box);
     field.setAttribute('aria-invalid', 'true');
     field.setAttribute('aria-describedby', box.id);
     field.focus();
@@ -399,6 +402,26 @@
           reel.ffcIndex--;
           layout(reel);
         });
+      // Swipe between photos on a touch screen.
+      var startX = null;
+      var startY = 0;
+      reel.addEventListener(
+        'touchstart',
+        function (e) {
+          startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+          startY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      reel.addEventListener('touchend', function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        startX = null;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+        reel.ffcIndex += dx < 0 ? 1 : -1;
+        layout(reel);
+      });
       layout(reel);
     });
   }

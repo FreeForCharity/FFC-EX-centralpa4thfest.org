@@ -81,6 +81,10 @@ section[data-section-theme=''] .newsletter-form-header-description p {
   border-radius: 12px;
   background: rgba(204, 0, 0, 0.9);
 }
+.ffc-video-play,
+.ffc-video-play::after {
+  forced-color-adjust: none;
+}
 .ffc-video-play::after {
   content: '';
   position: absolute;
@@ -279,7 +283,7 @@ p[data-ffc='celebrations-zeffy'] {
 }
 @media (min-width: 1100px) {
   .ffc-sponsor-levels {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
     gap: 16px !important;
   }
   .ffc-sponsor-levels li {
@@ -704,6 +708,7 @@ p[data-ffc='celebrations-zeffy'] {
   .section-divider-display,
   .sqs-block-newsletter,
   .ffc-form-note,
+  #ffc-cookie-notice,
   #floatingCart {
     display: none !important;
   }
@@ -784,4 +789,9 @@ p[data-ffc='celebrations-zeffy'] {
 .ffc-sponsor-note a,
 .ffc-vol__more h3 {
   color: #c4101f !important;
+}
+
+/* Sideways swipes change the gallery photo; up and down still scroll. */
+.gallery-reel {
+  touch-action: pan-y;
 }

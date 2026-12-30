@@ -31,6 +31,16 @@
       if (burger) burger.click();
     }
   });
+  // A tablet turned sideways shows the normal menu. Close the phone menu then,
+  // or the page stays locked with no button left to close it.
+  window.addEventListener('resize', function () {
+    if (!document.body.classList.contains('header--menu-open')) return;
+    var burgers = Array.prototype.slice.call(document.querySelectorAll('.header-burger-btn'));
+    var shown = burgers.some(function (b) {
+      return b.getClientRects().length > 0;
+    });
+    if (burgers.length && !shown) burgers[0].click();
+  });
 })();
 
 // Added by FFC: keep the footer copyright years current.

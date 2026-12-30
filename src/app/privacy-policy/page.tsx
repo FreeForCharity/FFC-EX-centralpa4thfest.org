@@ -22,7 +22,7 @@ export default function PrivacyPolicy() {
             <strong>Privacy Policy</strong>
           </h1>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <em>Effective Date: 12-23-2026</em>
+            <em>Effective Date: December 30, 2026</em>
           </p>
 
           {/* Section 1 */}
@@ -90,10 +90,10 @@ export default function PrivacyPolicy() {
             <strong>3.2. Donations, Registration and Forms</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            Our donate buttons, race registration, email sign-up and volunteer form links take you
-            to other websites. We do not collect payment details on this site. Those services
-            collect what you enter on their own pages and handle it under their own privacy
-            policies:
+            Our donate and sponsorship buttons open a form from Zeffy in a window over our page.
+            Race registration, email sign-up, ticket, shop and volunteer form links take you to
+            other websites. We do not collect payment details on this site. Those services collect
+            what you enter in their forms and handle it under their own privacy policies:
           </p>
           <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
@@ -139,9 +139,9 @@ export default function PrivacyPolicy() {
             <strong>3.3. Embedded Content from Other Websites</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            Articles on this site may include embedded content (e.g., videos, images, articles).
-            Embedded content from other websites behaves as if you have visited the other website
-            directly. These websites may:
+            Pages on this site may include embedded content, such as the Zeffy forms and the YouTube
+            video on the Fireworks page. It loads only when you open it. Embedded content from other
+            websites behaves as if you have visited the other website directly. These websites may:
           </p>
           <ul className="list-inside list-disc space-y-[4px] pb-[1em]">
             <li className="text-[14px] text-[#666] leading-[24px] font-[500]">
