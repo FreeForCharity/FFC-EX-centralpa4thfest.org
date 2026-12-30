@@ -15,7 +15,10 @@ const index = () => {
     <main id="main-content" className="pt-[130px] pb-[54px]">
       <div className="py-[27px] w-[90%] md:w-[80%] mx-auto">
         <div className="border-t-[5px] border-[#0073e6] pt-[25px]" id="lato-font">
-          <h1 className="text-[30px] leading-[30px] font-[700] text-[#333] mt-[20px] mb-[25px]">
+          <h1
+            id="security-acknowledgements"
+            className="text-[30px] leading-[30px] font-[700] text-[#333] mt-[20px] mb-[25px]"
+          >
             Security Acknowledgements
           </h1>
           <p className="mb-[20px] pb-[10px] text-[14px] font-[500] leading-[25px] text-[#666]">

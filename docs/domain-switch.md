@@ -1,7 +1,17 @@
 # Switching centralpa4thfest.org to this site
 
-Checked against public DNS on December 23, 2026. Nothing here has been run yet. It is the
-site-specific version of the FFC cutover checklist (`.claude/skills/ffc-cutover/SKILL.md` in
+**Done on December 30, 2026.** The site is live at `https://centralpa4thfest.org/`. This page is kept
+for "The way back" and as a record. Public checks that day:
+
+- The naked domain has GitHub's four A records and a certificate valid to March 30, 2027. `http://`
+  forwards to `https://`, and the `staging` record is gone.
+- Mail records (MX, SPF, DKIM, DMARC) and the ownership TXT records are still in place.
+- `www` differs from the plan below: it is a Cloudflare proxied redirect, not a CNAME to GitHub. It
+  answers 302 and adds `from=www` to the address. A 301 without that addition is better for search
+  engines.
+
+Everything below is the plan as written on December 23, 2026, before the switch. "Today" in it means
+that day. It is the site-specific version of the FFC cutover checklist (`.claude/skills/ffc-cutover/SKILL.md` in
 FFC-Cloudflare-Automation). Tracked in #28.
 
 ## Where things stand

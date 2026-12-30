@@ -15,6 +15,8 @@
   every page asked for a small thumbnail although the pictures are wide.
 - Squarespace editor data nothing here reads (up to 1.4 MB of a page's HTML)
   and the leftovers of its reCAPTCHA badge.
+- Sponsorship heading: on phones the email address split inside a word; it now
+  breaks after the @.
 - Heading levels that skipped a step for screen readers get an aria-level;
   they look the same.
 
@@ -49,6 +51,12 @@ REPLACEMENTS = {
     'proud-american-fund': [
         ('sponsor of the 4thFest event', 'sponsor of the 4th Fest event'),
         ('encourage you to give back</p>', 'encourage you to give back.</p>'),
+    ],
+    'sponsorship': [
+        (
+            'or email sponsors@centralpa4thfest.org</h3>',
+            'or email <span class="ffc-heading-email">sponsors@<wbr>centralpa4thfest.org</span></h3>',
+        ),
     ],
     'volunteer-opportunities': [('Available Volunteer opportunities', 'Available volunteer opportunities')],
 }

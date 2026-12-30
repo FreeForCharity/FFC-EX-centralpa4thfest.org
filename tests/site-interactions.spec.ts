@@ -356,3 +356,32 @@ test('contact page gives each team its 4th Fest address', async ({ page }) => {
   }
   await expect(page.locator('a[href*="@gmail.com"]')).toHaveCount(0)
 })
+
+// Long words in headings used to split in the middle ("ACKNOWLEDGEMENT / S").
+for (const [path, word] of [
+  ['/security-acknowledgements/', 'Acknowledgements'],
+  ['/sponsorship/', 'centralpa4thfest.org'],
+]) {
+  test(`heading keeps "${word}" on one line on ${path}`, async ({ page }) => {
+    for (const width of [320, 360, 390, 768, 1262, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      const lines = await page.evaluate((text) => {
+        for (const heading of document.querySelectorAll('h1, h3')) {
+          const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+          while (walker.nextNode()) {
+            const node = walker.currentNode as Text
+            const at = node.data.indexOf(text)
+            if (at < 0) continue
+            const range = document.createRange()
+            range.setStart(node, at)
+            range.setEnd(node, at + text.length)
+            return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size
+          }
+        }
+        return 0
+      }, word)
+      expect(lines, `${width}px wide`).toBe(1)
+    }
+  })
+}
