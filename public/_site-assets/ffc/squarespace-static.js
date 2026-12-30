@@ -26,6 +26,11 @@
       e.preventDefault();
       var open = !body.classList.contains('header--menu-open');
       body.classList.toggle('header--menu-open', open);
+      // Tab stays in the open menu instead of moving to links hidden behind it.
+      ['page', 'footer-sections', 'ffc-standard-footer'].forEach(function (id) {
+        var part = document.getElementById(id);
+        if (part) part.inert = open;
+      });
       document.querySelectorAll('.header-burger-btn').forEach(function (b) {
         b.classList.toggle('burger--active', open);
         b.setAttribute('aria-expanded', open ? 'true' : 'false');
