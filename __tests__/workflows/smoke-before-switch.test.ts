@@ -275,3 +275,33 @@ describe('a donate button that is a form', () => {
     expect(r.out).toContain(`ASKED ${probe}\n`)
   })
 })
+
+describe('where the policy links may sit', () => {
+  /** The shipped footer probe, run on this document. */
+  const footer = (html: string): { hrefs: string[] } | null => {
+    const probe = VISUAL.match(/const footer = await page\.evaluate\(([\s\S]*?)\)\.catch/)
+    if (!probe) throw new Error('Could not find the footer probe in visual.js')
+    document.body.innerHTML = html
+    return new Function(`return (${probe[1]})`)()()
+  }
+  const links = '<a href="./privacy-policy/">Privacy</a><a href="./terms-of-service/">Terms</a>'
+  const theme = '<footer><a href="/about/">About</a></footer>'
+
+  it('reads the FFC strip that follows a theme footer', () => {
+    const found = footer(`${theme}<div id="ffc-standard-footer" role="region">${links}</div>`)
+    expect(found?.hrefs).toEqual(expect.arrayContaining(['/privacy-policy/', '/terms-of-service/']))
+    expect(smoke('apex', { footer: found?.hrefs, donations: [zeffy] }).code).toBe(0)
+  })
+
+  it('still fails a live site whose links are only in the page text', () => {
+    const found = footer(`<main>${links}</main>${theme}`)
+    expect(found?.hrefs).toEqual(['/about/'])
+    const r = smoke('apex', { footer: found?.hrefs, donations: [zeffy] })
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('Footer missing required policy links')
+  })
+
+  it('still finds no footer on a page without one', () => {
+    expect(footer(`<main>${links}</main>`)).toBeNull()
+  })
+})
