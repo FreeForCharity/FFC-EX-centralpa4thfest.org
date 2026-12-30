@@ -646,8 +646,10 @@ jobs:
             //    carry the theme's own <footer> first and the FFC standard footer after
             //    it. Each href is kept as written AND resolved to its path, so a
             //    relative `privacy-policy/` matches the required `/privacy-policy`.
+            //    #ffc-standard-footer is the FFC policy-link strip. On a captured site it
+            //    is a labelled region after the theme's <footer>, not a <footer> itself.
             const footer = await page.evaluate(() => {
-              const els = Array.from(document.querySelectorAll('footer, [role="contentinfo"]'));
+              const els = Array.from(document.querySelectorAll('footer, [role="contentinfo"], #ffc-standard-footer'));
               if (els.length === 0) return null;
               const hrefs = [];
               for (const el of els) {
