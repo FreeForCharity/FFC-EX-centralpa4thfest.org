@@ -164,6 +164,19 @@ section[data-section-theme=''] .newsletter-form-header-description p {
   padding-top: var(--header-height, 158px) !important;
 }
 
+/* ACKNOWLEDGEMENTS is wider than the text column at the theme's title size, so
+   it split inside the word. It is 13.7em wide; the column is the screen less
+   40px, up to 860px. */
+#ffc-policy-content h1#security-acknowledgements {
+  font-size: min(calc((100vw - 40px) / 14.2), 60px) !important;
+}
+
+/* An email address in a heading: lowercase and with a break after the @, so it
+   fits a phone without splitting inside a word. */
+.ffc-heading-email {
+  text-transform: none;
+}
+
 /* The sponsor form's boxes are dark blue and typed text came out red on them,
    too faint to read. */
 .react-form-contents input[type='text'],
