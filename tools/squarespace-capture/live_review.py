@@ -34,7 +34,12 @@ REPLACEMENTS = {
         ('1930’s and older', '1930s and older'),
     ],
     'proud-american-fund': [('State College, PA. 16804', 'State College, PA 16804')],
+    'fireworks': [
+        ('choreographed to simulcast the show on <a', 'choreographed to music that is simulcast on <a'),
+    ],
     'photos': [
+        ('Yachtly Crew', 'Yachtley Crew'),
+        ('alt="Fireworks over the stadium"', 'alt="Multicolored fireworks in the night sky"'),
         ('alt="2024 Fireworks"', 'alt="Two large red and white fireworks bursting in the night sky"'),
         ('alt="2024 Events"', 'alt="A State College police officer helping children make buttons at a table"'),
         ('alt="2024 Firecracker 4K"', 'alt="Volunteers in 4K shirts behind the race day registration tables"'),

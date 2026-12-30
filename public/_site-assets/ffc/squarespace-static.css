@@ -861,3 +861,41 @@ body.homepage main p a[style*='text-underline-offset'],
     order: -1 !important;
   }
 }
+
+/* Squarespace hid this label from everyone, screen readers included. */
+.newsletter-form-field-label {
+  visibility: visible !important;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Email Us and Sponsor online fit side by side on the narrowest phones. */
+@media (max-width: 767px) {
+  .sqs-block-button-container:has(> [data-ffc='sponsor-online']) {
+    display: flex !important;
+    justify-content: center;
+    gap: 8px;
+  }
+  .sqs-block-button-container:has(> [data-ffc='sponsor-online']) > a {
+    flex: 0 1 auto;
+    width: auto !important;
+    min-width: max-content !important;
+    margin-left: 0 !important;
+    padding-left: clamp(8px, 7vw - 14px, 30px) !important;
+    padding-right: clamp(8px, 7vw - 14px, 30px) !important;
+  }
+}
+
+/* Home page on an upright tablet: keep the three buttons apart. */
+@media (min-width: 768px) and (max-width: 979px) {
+  .fe-block-yui_3_17_2_1_1791742123947_4153 .sqs-block-button-element,
+  .fe-block-9addb5d4f4f6f47d8c8d .sqs-block-button-element,
+  .fe-block-a319cda26071db7befcd .sqs-block-button-element {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    white-space: nowrap;
+  }
+}

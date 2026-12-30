@@ -78,8 +78,8 @@ export default function DonationPolicy() {
 
           <h2 className={h2}>Use of Donations</h2>
           <p>
-            Donations support {name}&apos;s mission and the administrative costs necessary to carry
-            it out: {siteConfig.mission}
+            {siteConfig.mission} Donations support this mission and the administrative costs
+            necessary to carry it out.
           </p>
 
           <h2 className={h2}>Gifts We Accept</h2>

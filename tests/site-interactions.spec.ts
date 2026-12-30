@@ -375,8 +375,10 @@ test('the phone menu closes when a tablet is turned sideways', async ({ page }) 
   await page.goto('/')
   await page.locator('.header-burger-btn:visible').click()
   await expect(page.locator('body')).toHaveClass(/header--menu-open/)
+  await expect(page.locator('main')).toHaveAttribute('inert', '')
   await page.setViewportSize({ width: 1280, height: 800 })
   await expect(page.locator('body')).not.toHaveClass(/header--menu-open/)
+  await expect(page.locator('main')).not.toHaveAttribute('inert', '')
 })
 
 test('Escape closes the Donate window and leaves the phone menu open behind it', async ({
@@ -391,6 +393,11 @@ test('Escape closes the Donate window and leaves the phone menu open behind it',
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   await expect(page.locator('body')).toHaveClass(/header--menu-open/)
+})
+
+test('the newsletter box has a name for screen readers', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('textbox', { name: 'Email Address' }).first()).toBeVisible()
 })
 
 test('the sponsor form email box autofills an email', async ({ page }) => {
