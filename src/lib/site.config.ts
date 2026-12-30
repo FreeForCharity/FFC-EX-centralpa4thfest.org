@@ -226,7 +226,7 @@ export const siteConfig: SiteConfig = {
     'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA! Enjoy spectacular fireworks, live music, family activities, and more.',
   shortDescription:
     'Experience the ultimate Independence Day celebration at 4th Fest in State College, PA! Enjoy spectacular fireworks, live music, family activities, and more.',
-  url: 'https://staging.centralpa4thfest.org',
+  url: 'https://centralpa4thfest.org',
   twitterHandle: '@4thfest',
   contactEmail: 'info@centralpa4thfest.org',
   keywords: [
