@@ -379,6 +379,28 @@ test('the phone menu closes when a tablet is turned sideways', async ({ page }) 
   await expect(page.locator('body')).not.toHaveClass(/header--menu-open/)
 })
 
+test('Escape closes the Donate window and leaves the phone menu open behind it', async ({
+  page,
+}) => {
+  await page.route(/zeffy\.com/, (route) => route.abort())
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.locator('.header-burger-btn:visible').click()
+  await page.locator('.header-menu a[data-zeffy-popup]:visible').first().click()
+  await expect(page.locator('dialog[open]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(page.locator('body')).toHaveClass(/header--menu-open/)
+})
+
+test('the sponsor form email box autofills an email', async ({ page }) => {
+  await page.goto('/sponsorship/')
+  await expect(page.locator('main form input[type="email"]').first()).toHaveAttribute(
+    'autocomplete',
+    'email'
+  )
+})
+
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')
   for (const team of ['sponsors', 'volunteer', '4k', 'parade', 'carshow', 'info']) {
