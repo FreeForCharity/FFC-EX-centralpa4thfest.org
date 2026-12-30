@@ -742,3 +742,46 @@ p[data-ffc='celebrations-zeffy'] {
     break-inside: avoid;
   }
 }
+
+/* The phone header is 37px plus 12% of the screen's width high. The copy
+   carries the desktop value (158px) until squarespace-static.js measures it,
+   and the page jumped. */
+@media (max-width: 767px) {
+  section.page-section[style*='--sqs-first-section-header-offset'] {
+    padding-top: calc(37px + 12vw) !important;
+  }
+}
+
+/* The sponsor form's boxes were solid blue squares, ticked or not. */
+.react-form-contents input[type='checkbox'] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  width: 20px !important;
+  height: 20px !important;
+  accent-color: #0854a0;
+  background: none !important;
+}
+.react-form-contents .description.required {
+  color: #b81020 !important;
+  opacity: 1 !important;
+}
+
+/* Keyboard focus on the email sign-up boxes. */
+.newsletter-form-field-element:focus-visible {
+  outline: 3px solid #0854a0 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px #fff !important;
+}
+
+/* The arrow beside a menu word is at least 24 by 24 px (WCAG 2.5.8). */
+.header-nav-folder-title {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+/* Red small text on pale blue: one shade darker reaches 4.5:1. */
+.ffc-sponsor-tech h3,
+.ffc-sponsor-note a,
+.ffc-vol__more h3 {
+  color: #c4101f !important;
+}

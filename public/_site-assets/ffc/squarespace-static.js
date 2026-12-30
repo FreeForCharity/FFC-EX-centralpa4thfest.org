@@ -206,7 +206,7 @@
         window.open(SIGNUP_URL, '_blank', 'noopener');
         note(
           form,
-          'Our email sign-up form opens in a new tab. If it did not, <a href="' +
+          'Our email sign-up form opens in a new tab. Enter your email address there to finish. If it did not open, <a href="' +
             SIGNUP_URL +
             '" target="_blank" rel="noopener" style="text-decoration:underline">open the sign-up form here</a>.'
         );
@@ -294,8 +294,7 @@
     clearTimeout(timer);
     timer = setTimeout(fit, 100);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit);
-  else fit();
+  fit(); // This script is the last thing on the page, so everything is there.
   window.addEventListener('load', fit);
   window.addEventListener('resize', soon);
   // A section also grows when its fonts arrive, a FAQ answer opens or a form
@@ -458,8 +457,7 @@
     }
   }
   var t;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit);
-  else fit();
+  fit(); // This script is the last thing on the page, so everything is there.
   window.addEventListener('load', fit);
   window.addEventListener('resize', function () {
     clearTimeout(t);
@@ -591,8 +589,10 @@
   }
   var t;
   var lastW = window.innerWidth;
-  if (document.readyState === 'complete') fit();
-  else window.addEventListener('load', fit);
+  // Arrange the page as soon as it is read, so nobody watches it jump once the
+  // last picture is in, then again when fonts and pictures have settled.
+  fit(); // This script is the last thing on the page, so everything is there.
+  if (document.readyState !== 'complete') window.addEventListener('load', fit);
   window.addEventListener('resize', function () {
     // Phones fire resize when the address bar hides; only redo on width change.
     if (window.innerWidth === lastW) return;

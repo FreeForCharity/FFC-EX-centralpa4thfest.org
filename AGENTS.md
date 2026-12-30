@@ -74,7 +74,6 @@ All changes follow this process:
 ```
 src/
   app/
-    page.tsx                # Home page (renders team section)
     layout.tsx              # Root layout with global metadata
     home-page/              # Homepage wrapper component
     [policy-route]/page.tsx # 6 policy page routes
@@ -91,12 +90,12 @@ src/
       TeamMemberCard.tsx    # Team member card component
   data/
     team.ts                 # Team member data loader
-    team/*.json             # Individual team member JSON files
   lib/
     assetPath.ts            # GitHub Pages asset path helper
     fonts.ts                # Font configuration
     siteMetadata.ts         # Site-wide SEO metadata
-public/                     # Static assets (icons, images, fonts)
+public/                     # The site's own pages: index.html is the home page, <page>/index.html the rest
+public/CNAME                # The live domain; deleting it takes the site down
 ```
 
 ---

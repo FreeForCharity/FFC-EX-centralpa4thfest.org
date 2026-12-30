@@ -124,9 +124,11 @@ PAGES = {
 }
 
 
-def card(title, address, text, picture, alt):
+def card(title, address, text, picture, alt, first=False):
+    # The first picture is on screen as the page opens, so it doesn't wait.
+    when = 'fetchpriority="high"' if first else 'loading="lazy"'
     image = (
-        f'<img src="{IMAGES}{picture}" alt="{html.escape(alt)}" width="750" height="500" loading="lazy">'
+        f'<img src="{IMAGES}{picture}" alt="{html.escape(alt)}" width="750" height="500" {when}>'
         if picture
         else ''
     )
@@ -141,7 +143,7 @@ def body(intro, cards):
         '\n<section class="page-section ffc-section" data-section-theme="white">\n'
         '  <div class="content-wrapper">\n    <div class="content">\n      <div class="sqs-html-content">'
         f'{intro}        <ul class="ffc-section-cards">\n'
-        + ''.join(card(*c) for c in cards)
+        + ''.join(card(*c, first=i == 0) for i, c in enumerate(cards))
         + '        </ul>\n      </div>\n    </div>\n  </div>\n</section>\n'
     )
 

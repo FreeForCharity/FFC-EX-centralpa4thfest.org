@@ -121,6 +121,28 @@ test('/sponsorship/ has a working button for every sponsor level', async ({ page
   await expect(page.locator('a[href*="sweepstakes"]')).toHaveCount(0)
 })
 
+// Zeffy's own pop-up had no Close button, so Donate uses ours (issue 195).
+test.describe('Donate window', () => {
+  for (const address of ['/', '/privacy-policy/', '/contact/']) {
+    test(`opens and closes on ${address} on a phone`, async ({ page }) => {
+      await page.route('https://www.zeffy.com/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: 'form' })
+      )
+      await page.setViewportSize({ width: 390, height: 800 })
+      await page.goto(address)
+      await page.locator('footer a[data-zeffy-popup="Donate"]').click()
+      const dialog = page.getByRole('dialog', { name: 'Donate' })
+      await expect(dialog.locator('iframe')).toHaveAttribute(
+        'src',
+        'https://www.zeffy.com/embed/donation-form/donate-to-make-4th-fest-happen?modal=true'
+      )
+      await dialog.getByRole('button', { name: 'Close' }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(page.locator('footer a[data-zeffy-popup="Donate"]')).toBeFocused()
+    })
+  }
+})
+
 // Zeffy blocks automated browsers, so a stand-in page answers for its form.
 test.describe('sponsor pop-up', () => {
   test.beforeEach(async ({ page }) => {
