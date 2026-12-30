@@ -40,10 +40,12 @@ After the copy was merged, these scripts were run, in this order:
 - `review_fixes.py` holds the text fixes from the pre-cutover review rounds. It can run at any point.
 - `structured_data.py` adds schema.org JSON-LD: the charity (NGO) and site on every copied page, and the July 4, 2027 event on the home page (#130). Add a start time there once the schedule is set.
 - `site_redirects.py` turns the old Squarespace addresses (/home, /visitors,
-  /events, /volunteer-2, /about-2, /new-dropdown, /2026-sponsorship-packages,
+  /volunteer-2, /about-2, /new-dropdown, /2026-sponsorship-packages,
   /privacy-policy-2024, /-gallery, /cart) into redirect pages and renames the
   gallery to /photos.
 - `add_contact_page.py` adds /contact, built from the Celebrations page.
+- `site_menu.py` rebuilds the menu on every page. Run `zeffy_donate.py` after it, or the Donate link in the menu loses its pop-up.
+- `section_pages.py` makes /events and /about, the pages behind those menu words. They copy the Contact page's header and footer, so run it last.
 - `add_head_meta.py` adds the CSP, referrer, theme-color and manifest tags
   that `layout.tsx` gives the Next.js pages.
 - `zeffy_donate.py` points every Donate link at the 4th Fest Zeffy form, adds

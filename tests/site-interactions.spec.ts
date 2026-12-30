@@ -266,6 +266,58 @@ test.describe('without scripts', () => {
   })
 })
 
+// Each word in the top menu opens a page, and its arrow still opens the list.
+const MENU_WORDS: [string, string, string][] = [
+  ['Events', '/events/', 'Firecracker 4K'],
+  ['Sponsor', '/sponsorship/', 'Proud American Fund'],
+  ['About', '/about/', 'Contact'],
+]
+
+for (const [word, address, child] of MENU_WORDS) {
+  test(`menu word ${word} opens ${address}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 800 })
+    await page.goto('/parade/')
+    const menu = page.locator('nav.header-nav-list:visible')
+    const inList = menu.getByRole('link', { name: child, exact: true })
+    const arrow = menu.getByRole('button', { name: `Show ${word} pages` })
+    await expect(inList).toBeHidden()
+    await arrow.press('Enter')
+    await expect(arrow).toHaveAttribute('aria-expanded', 'true')
+    await expect(inList).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(inList).toBeHidden()
+    await menu.getByRole('link', { name: word, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`${address}$`))
+  })
+
+  test(`phone menu word ${word} opens ${address}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.goto('/parade/')
+    await page.locator('.header-burger-btn:visible').click()
+    const menu = page.locator('.header-menu')
+    await menu.getByRole('link', { name: `Show ${word} pages` }).click()
+    await expect(menu.getByRole('link', { name: child, exact: true })).toBeInViewport()
+    await menu.locator('.header-menu-nav-folder--active').getByText('Back').click()
+    await menu.getByRole('link', { name: word, exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(`${address}$`))
+  })
+}
+
+for (const [address, folder] of [
+  ['/events/', 'events'],
+  ['/about/', 'about'],
+]) {
+  test(`${address} links every page in its menu list`, async ({ page }) => {
+    await page.goto(address)
+    const list = page.locator('nav.header-nav-list').first().locator(`#${folder} a`)
+    const hrefs = await list.evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+    expect(hrefs.length).toBeGreaterThan(1)
+    for (const href of hrefs) {
+      await expect(page.locator(`.ffc-section-cards a[href="${href}"]`)).toHaveCount(1)
+    }
+  })
+}
+
 test('phone menu folders work with the keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto('/')

@@ -1,6 +1,7 @@
 // Added by FFC: keyboard support for the desktop dropdown menus, which
 // Squarespace's own scripts provided. The captured CSS opens a dropdown on
-// hover or when its button has aria-expanded="true".
+// hover or when the arrow beside the word has aria-expanded="true". The word
+// itself is a link to a page.
 (function () {
   function closeAll(except) {
     document.querySelectorAll('.header-nav-folder-title[aria-expanded="true"]').forEach(function (b) {

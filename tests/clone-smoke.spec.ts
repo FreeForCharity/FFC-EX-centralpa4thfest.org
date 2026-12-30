@@ -6,6 +6,8 @@ const PAGES: string[] = [
   '/',
   '/photos/',
   '/contact/',
+  '/events/',
+  '/about/',
   '/board-committees/',
   '/celebrations/',
   '/firecracker-4k/',

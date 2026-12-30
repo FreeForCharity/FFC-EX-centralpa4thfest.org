@@ -440,6 +440,117 @@ p[data-ffc='celebrations-zeffy'] {
   margin-top: auto;
 }
 
+/* Menu words that have both a page and a list: the word opens the page, the
+   arrow beside it opens the list (site_menu.py). */
+.header-nav-item--folder {
+  white-space: nowrap;
+}
+.header-nav-item--folder .header-nav-folder-content {
+  white-space: normal;
+}
+.header-nav-item button.header-nav-folder-title {
+  padding: 0.3em 0.35em 0.3em 0;
+}
+.header-nav-folder-title .header-dropdown-icon {
+  width: 0.8em !important;
+  height: 0.8em !important;
+}
+.header-menu-nav-item.ffc-menu-folder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.header-menu-nav-item.ffc-menu-folder a {
+  margin-right: 0;
+}
+.header-menu-nav-item.ffc-menu-folder a.ffc-menu-arrow {
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+}
+
+/* The Events and About pages (tools/squarespace-capture/section_pages.py). */
+.ffc-section {
+  padding: 190px 0 6vw;
+}
+.ffc-section .content-wrapper {
+  box-sizing: border-box;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 4vw;
+}
+.ffc-section h1 {
+  margin-top: 0;
+}
+.ffc-section-intro {
+  display: grid;
+  gap: 32px;
+}
+.ffc-section img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.ffc-section-intro img {
+  border-radius: 6px;
+}
+.ffc-section ul.ffc-section-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ffc-section-cards li {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #c9d3e0;
+  border-top: 5px solid #0a55a4;
+  border-radius: 6px;
+  background: #fff;
+}
+.ffc-section-cards li img {
+  aspect-ratio: 3 / 2;
+}
+.ffc-section-cards h2 {
+  margin: 20px 20px 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.ffc-section-cards p {
+  margin: 0.5em 20px 20px;
+}
+/* The whole card is the link. */
+.ffc-section-cards h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ffc-section-cards li:hover h2 a,
+.ffc-section-cards h2 a:focus-visible {
+  text-decoration: underline;
+}
+.ffc-section-cards li:focus-within {
+  outline: 3px solid #0a55a4;
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  .ffc-section-intro {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+}
+@media (max-width: 767px) {
+  .ffc-section {
+    padding-top: 120px;
+  }
+}
+
 /* A Zeffy form open over the page (zeffy-popup.js). */
 .ffc-zeffy-open {
   overflow: hidden;

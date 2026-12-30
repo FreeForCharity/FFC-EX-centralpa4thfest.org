@@ -10,6 +10,8 @@ Changes from the live site:
 - the empty Visitors folder is gone (#49);
 - Volunteer is a plain link, Team becomes About, "Make it Happen" becomes
   Sponsor, Celebrations and Contact are added (#50).
+- Events, Sponsor and About open a page of their own. The arrow beside each
+  word opens its list (section_pages.py makes the Events and About pages).
 - Zeffy campaigns: VIP Viewing Tickets (Events), Become a Member (Sponsor)
   and a Shop link (#124).
 
@@ -35,11 +37,12 @@ VIP = ZEFFY + 'ticketing/centennial-vip-fireworks-viewing-july-4--2027'
 MEMBERSHIP = ZEFFY + 'ticketing/friends-of-4th-fest-membership'
 SHOP = ZEFFY + 'ticketing/4th-fest-centennial-shop'
 
-# (title, folder id, [(label, path)]) for a dropdown; (title, path) for a link.
+# (title, folder id, page, [(label, path)]) for a word with a list; (title, path) for a link.
 MENU = [
     (
         'Events',
         'events',
+        'events/',
         [
             ('Firecracker 4K', 'firecracker-4k/'),
             ('Parade', 'parade/'),
@@ -54,6 +57,7 @@ MENU = [
     (
         'Sponsor',
         'sponsor',
+        'sponsorship/',
         [
             ('2027 Sponsorship Packages', 'sponsorship/'),
             ('Become a Member', MEMBERSHIP),
@@ -63,6 +67,7 @@ MENU = [
     (
         'About',
         'about',
+        'about/',
         [
             ('Board & Committee', 'board-committees/'),
             ('Contact', 'contact/'),
@@ -93,13 +98,13 @@ def ext_attrs(path):
 def desktop(prefix):
     out = [MARKER]
     for item in MENU:
-        if len(item) == 3:
-            title, fid, children = item
+        if len(item) == 4:
+            title, fid, page, children = item
             out.append('<div class="header-nav-item header-nav-item--folder">')
             out.append(
-                f'<button class="header-nav-folder-title" data-href="{href(prefix, children[0][1])}" '
-                f'aria-expanded="false" aria-controls="{fid}">'
-                f'<span class="header-nav-folder-title-text">{html.escape(title)}</span></button>'
+                f'<a href="{href(prefix, page)}"><span class="header-nav-folder-title-text">{html.escape(title)}</span></a>'
+                f'<button class="header-nav-folder-title" aria-expanded="false" aria-controls="{fid}" '
+                f'aria-label="Show {html.escape(title)} pages">{ARROW.format(side="left")}</button>'
             )
             out.append(f'<div class="header-nav-folder-content" id="{fid}">')
             for label, path in children:
@@ -121,14 +126,15 @@ def desktop(prefix):
 def mobile_root(prefix):
     out = []
     for item in MENU:
-        if len(item) == 3:
-            title, fid, _ = item
+        if len(item) == 4:
+            title, fid, page, _ = item
             out.append(
-                f'<div class="container header-menu-nav-item"><a data-folder-id="/{fid}" href="#">'
-                '<div class="header-menu-nav-item-content header-menu-nav-item-content-folder">'
-                '<span class="visually-hidden">Folder:</span>'
-                f'<span class="header-nav-folder-title-text">{html.escape(title)}</span>'
-                f'{ARROW.format(side="left")}</div></a></div>'
+                '<div class="container header-menu-nav-item ffc-menu-folder">'
+                f'<a href="{href(prefix, page)}"><div class="header-menu-nav-item-content">'
+                f'<span class="header-nav-folder-title-text">{html.escape(title)}</span></div></a>'
+                f'<a class="ffc-menu-arrow" data-folder-id="/{fid}" href="#">'
+                f'<span class="visually-hidden">Show {html.escape(title)} pages</span>'
+                f'{ARROW.format(side="left")}</a></div>'
             )
         else:
             title, path = item
@@ -143,9 +149,9 @@ def mobile_root(prefix):
 def mobile_folders(prefix):
     out = []
     for item in MENU:
-        if len(item) != 3:
+        if len(item) != 4:
             continue
-        _, fid, children = item
+        _, fid, _, children = item
         out.append(f'<div data-folder="/{fid}" class="header-menu-nav-folder">')
         out.append('<div class="header-menu-nav-folder-content">')
         out.append(
