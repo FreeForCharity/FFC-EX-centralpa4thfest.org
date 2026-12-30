@@ -100,18 +100,39 @@ def park_gallery(text):
 
 
 CARD_IMG = re.compile(r'<img\b[^>]*(?:width="750" height="500"|class="ffc-vol__photo"|Carolyn_Todd-Larson_Volunteer-3e9f172f29)[^>]*>')
-HERO = 'Kevin-Reilly-4thFest2023_Fireworks-f86bc20a6a'
+BANNERS = {
+    '.': 'Kevin-Reilly-4thFest2023_Fireworks-f86bc20a6a',
+    'photos': 'Kevin_Reilly_4thFest2023_Fireworks2-c193c7c082',
+    'sponsorship': 'Kevin_Reilly_4thFest2023_Fireworks2-2be0283c31',
+}
 
 
-def lighter_hero(text, base):
-    """The home page's fireworks picture, same size, about a third lighter."""
-    small = base / f'_site-assets/images.squarespace-cdn.com/{HERO}-q75.webp'
-    if f'{HERO}.webp' in text and not small.exists():
+def lighter_banner(text, base, picture):
+    """A page's top picture, same size, about a third lighter."""
+    small = base / f'_site-assets/images.squarespace-cdn.com/{picture}-q75.webp'
+    if f'{picture}.webp' in text and not small.exists():
         from PIL import Image
 
-        with Image.open(small.with_name(f'{HERO}.webp')) as picture:
-            picture.convert('RGB').save(small, quality=75, method=6)
-    return text.replace(f'{HERO}.webp', f'{HERO}-q75.webp')
+        with Image.open(small.with_name(f'{picture}.webp')) as original:
+            original.convert('RGB').save(small, quality=75, method=6)
+    return text.replace(f'{picture}.webp', f'{picture}-q75.webp')
+
+
+HOLD = (
+    '<!-- ffc-hold-paint --><link rel="preload" as="script" href="../_site-assets/ffc/squarespace-static.js" '
+    'media="(max-width: 767px)"><link rel="expect" href="#ffc-laid-out" blocking="render" '
+    'media="(max-width: 767px)">\n'
+)
+READY = '<i id="ffc-laid-out" hidden></i>'
+STATIC_JS = re.compile(r'<script[^>]*squarespace-static\.js[^>]*></script>')
+
+
+def hold_paint(text):
+    """On phones, wait for the script that stacks the blocks before the first paint (issue 215)."""
+    if 'ffc-hold-paint' in text:
+        return text
+    text = STATIC_JS.sub(lambda m: m.group(0) + READY, text, count=1)
+    return text.replace('</head>', HOLD + '</head>', 1)
 
 
 STUB_LINK = re.compile(r'(<link rel="canonical" href="((?!https:)[^"]*)">\n)(?!<script>)(?=</head>)')
@@ -139,10 +160,19 @@ def main(root):
         if name in ('events', 'volunteer-sign-up', 'volunteer-opportunities'):
             new = small_gallery(new, page, CARD_IMG)
         if name == 'sponsorship':
-            new = re.sub(r'(<input[^>]*type="email"[^>]*autocomplete=")false"', r'\1email"', new)
-            new = new.replace('autocomplete="false"', 'autocomplete="organization"')
-        if name == '.':
-            new = lighter_hero(new, base)
+            new = re.sub(
+                r'<input[^>]*autocomplete="(?:false|organization)"[^>]*>',
+                lambda m: re.sub(
+                    r'autocomplete="[^"]*"',
+                    'autocomplete="email"' if 'type="email"' in m.group(0) else 'autocomplete="organization"',
+                    m.group(0),
+                ),
+                new,
+            )
+        if name in BANNERS:
+            new = lighter_banner(new, base, BANNERS[name])
+        if name in ('photos', 'fireworks'):
+            new = hold_paint(new)
         new = keep_query(new)
         if new != text:
             page.write_text(new, encoding='utf-8', newline='')

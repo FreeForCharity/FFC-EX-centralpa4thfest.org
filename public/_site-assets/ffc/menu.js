@@ -21,6 +21,8 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    // Escape belongs to an open window (Donate, a sponsor form) first.
+    if (document.querySelector('dialog[open]')) return;
     var open = document.querySelector('.header-nav-folder-title[aria-expanded="true"]');
     if (open) {
       closeAll();
