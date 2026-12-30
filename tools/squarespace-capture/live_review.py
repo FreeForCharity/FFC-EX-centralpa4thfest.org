@@ -55,7 +55,7 @@ def donate_popup(text):
     return HELPER.sub(r'<script src="\1_site-assets/ffc/zeffy-popup.js" defer></script>', text)
 
 
-def small_gallery(text, page):
+def small_gallery(text, page, pattern=GALLERY_IMG):
     """Point the gallery at 1000 px copies of its pictures (issue 200)."""
 
     def fix(match):
@@ -77,7 +77,53 @@ def small_gallery(text, page):
                 )
         return tag.replace(src.group(0), f' src="{src.group(1)}-w1000.webp"')
 
-    return GALLERY_IMG.sub(fix, text)
+    return pattern.sub(fix, text)
+
+
+BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='
+REEL = re.compile(r'<div[^>]*class="gallery-reel-list".*?(?=class="gallery-reel-controls|class="gallery-reel-list"|</section>)', re.S)
+
+
+def park_gallery(text):
+    """Only the photos beside the first one load with the page; the script fetches the rest."""
+
+    def reel(match):
+        block = match.group(0)
+        tags = GALLERY_IMG.findall(block)
+        for i, tag in enumerate(tags):
+            if i < 3 or i >= len(tags) - 2 or 'data-ffc-src' in tag:
+                continue
+            block = block.replace(tag, re.sub(r' src="([^"]+)"', rf' src="{BLANK}" data-ffc-src="\1"', tag), 1)
+        return block
+
+    return REEL.sub(reel, text)
+
+
+CARD_IMG = re.compile(r'<img\b[^>]*(?:width="750" height="500"|class="ffc-vol__photo"|Carolyn_Todd-Larson_Volunteer-3e9f172f29)[^>]*>')
+HERO = 'Kevin-Reilly-4thFest2023_Fireworks-f86bc20a6a'
+
+
+def lighter_hero(text, base):
+    """The home page's fireworks picture, same size, about a third lighter."""
+    small = base / f'_site-assets/images.squarespace-cdn.com/{HERO}-q75.webp'
+    if f'{HERO}.webp' in text and not small.exists():
+        from PIL import Image
+
+        with Image.open(small.with_name(f'{HERO}.webp')) as picture:
+            picture.convert('RGB').save(small, quality=75, method=6)
+    return text.replace(f'{HERO}.webp', f'{HERO}-q75.webp')
+
+
+STUB_LINK = re.compile(r'(<link rel="canonical" href="((?!https:)[^"]*)">\n)(?!<script>)(?=</head>)')
+
+
+def keep_query(text):
+    """Campaign tags on old flyers and QR codes travel along (issue 212)."""
+    if '<!-- ffc-redirect -->' not in text:
+        return text
+    return STUB_LINK.sub(
+        r'\1<script>location.replace("\2" + location.search + location.hash)</script>\n', text
+    )
 
 
 def main(root):
@@ -89,7 +135,15 @@ def main(root):
         for old, fixed in REPLACEMENTS.get(name, []):
             new = new.replace(old, fixed)
         if name == 'photos':
-            new = small_gallery(new, page)
+            new = park_gallery(small_gallery(new, page))
+        if name in ('events', 'volunteer-sign-up', 'volunteer-opportunities'):
+            new = small_gallery(new, page, CARD_IMG)
+        if name == 'sponsorship':
+            new = re.sub(r'(<input[^>]*type="email"[^>]*autocomplete=")false"', r'\1email"', new)
+            new = new.replace('autocomplete="false"', 'autocomplete="organization"')
+        if name == '.':
+            new = lighter_hero(new, base)
+        new = keep_query(new)
         if new != text:
             page.write_text(new, encoding='utf-8', newline='')
             print(f'updated {page}')

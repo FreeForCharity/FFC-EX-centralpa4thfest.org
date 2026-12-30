@@ -100,11 +100,11 @@ export const routes: readonly SitemapEntry[] = [
     priority: path === '/' ? 1.0 : 0.5,
   }))
 
+// No lastModified: the build only knows its own time, and a sitemap that says
+// every page changed at every publish teaches search engines to ignore dates.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date()
   return routes.map((entry) => ({
     url: siteUrl(entry.path),
-    lastModified: now,
     changeFrequency: entry.changeFrequency,
     priority: entry.priority,
   }))

@@ -38,7 +38,7 @@ REDIRECTS = {
     '-gallery': 'photos',
     # Old Squarespace pages that 404 today but still got traffic in 2024-26
     # (Squarespace Analytics in the Dec 19 2026 backup, issue #129).
-    'events-schedule': '',
+    'events-schedule': 'events',
     'maps': '',
     'dayof': '',
     'faq': '',
@@ -121,6 +121,9 @@ LINK_REWRITES = {
     'home': '',
 }
 
+# Campaign tags on old flyers and QR codes travel along.
+KEEP_QUERY = '<script>location.replace("{url}" + location.search + location.hash)</script>\n'
+
 STUB_MARKER = '<!-- ffc-redirect -->'
 
 
@@ -135,7 +138,8 @@ def stub(target: str, depth: int = 1) -> str:
         '<meta name="robots" content="noindex">\n'
         f'<meta http-equiv="refresh" content="0; url={url}">\n'
         f'<link rel="canonical" href="{url}">\n'
-        f'</head><body><p><a href="{url}">Continue to the page</a></p></body></html>\n'
+        + ('' if target.startswith('https://') else KEEP_QUERY.format(url=url))
+        + f'</head><body><p><a href="{url}">Continue to the page</a></p></body></html>\n'
     )
 
 
