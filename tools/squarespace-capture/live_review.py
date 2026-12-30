@@ -26,6 +26,14 @@ GALLERY_WIDTH = 1000
 GALLERY_IMG = re.compile(r'<img\b[^>]*elementtiming="nbf-gallery-reel-item"[^>]*>')
 
 REPLACEMENTS = {
+    'firecracker-car-show': [
+        ('2000’s and up', '2000s and up'),
+        ('1980’s-1990’s', '1980s-1990s'),
+        ('1960’s-1970’s', '1960s-1970s'),
+        ('1940’s - 1950’s', '1940s-1950s'),
+        ('1930’s and older', '1930s and older'),
+    ],
+    'proud-american-fund': [('State College, PA. 16804', 'State College, PA 16804')],
     'photos': [
         ('alt="2024 Fireworks"', 'alt="Two large red and white fireworks bursting in the night sky"'),
         ('alt="2024 Events"', 'alt="A State College police officer helping children make buttons at a table"'),

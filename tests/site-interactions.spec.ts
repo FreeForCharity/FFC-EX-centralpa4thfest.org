@@ -240,6 +240,7 @@ test('sponsor form checks its fields, then offers the answers by email and to co
   const note = page.locator('.ffc-form-note')
   await form.getByRole('button', { name: 'Submit' }).click()
   await expect(note).toHaveText('Please fill in: Organization / Business Name.')
+  await expect(note).toBeInViewport()
 
   await form.getByLabel('Organization / Business Name').fill('Test Company')
   await form.getByLabel('First Name').fill('Test')
@@ -368,6 +369,15 @@ for (const width of [1150, 1300, 1440, 1600]) {
     expect(text!.x + text!.width).toBeLessThanOrEqual(field!.x + 1)
   })
 }
+
+test('the phone menu closes when a tablet is turned sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 767, height: 1100 })
+  await page.goto('/')
+  await page.locator('.header-burger-btn:visible').click()
+  await expect(page.locator('body')).toHaveClass(/header--menu-open/)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.locator('body')).not.toHaveClass(/header--menu-open/)
+})
 
 test('contact page gives each team its 4th Fest address', async ({ page }) => {
   await page.goto('/contact/')

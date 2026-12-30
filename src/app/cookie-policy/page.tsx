@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
 })
 
 // Update this date when the policy changes
-const LAST_UPDATED = 'December 23, 2026'
+const LAST_UPDATED = 'December 30, 2026'
 
 export default function CookiePolicy() {
   return (
@@ -111,9 +111,9 @@ export default function CookiePolicy() {
             <strong>3.2 Functional Cookies (Always Active)</strong>
           </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            This site does not set functional cookies of its own. Our donate buttons and race
-            registration links open other websites, which set their own cookies there under their
-            own policies.
+            This site does not set functional cookies of its own. Our donate and sponsorship buttons
+            open a form from Zeffy in a window over our page, and our race registration links open
+            RunSignup. Those services may set their own cookies under their own policies.
           </p>
 
           {/* Linked services */}
@@ -131,8 +131,8 @@ export default function CookiePolicy() {
                 <tbody>
                   <tr className="border-b">
                     <td className="py-2 pr-4 font-mono text-[#666]">Zeffy</td>
-                    <td className="py-2 pr-4 text-[#666]">Donations</td>
-                    <td className="py-2 text-[#666]">When you click a donate button</td>
+                    <td className="py-2 pr-4 text-[#666]">Donations and sponsorships</td>
+                    <td className="py-2 text-[#666]">When you open a donate or sponsorship form</td>
                   </tr>
                   <tr className="border-b">
                     <td className="py-2 pr-4 font-mono text-[#666]">RunSignup</td>
