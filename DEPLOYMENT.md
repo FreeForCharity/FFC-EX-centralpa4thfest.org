@@ -19,8 +19,8 @@ This document explains how the Free For Charity website is deployed to GitHub Pa
 
 The Free For Charity website is a static Next.js application deployed to GitHub Pages. The site is accessible at:
 
-- **Live Site (GitHub Pages)**: https://ffcworkingsite1.org/FFC-IN-Footer_Only_Template/
-- **Custom Domain**: none by default; the template ships no `public/CNAME` (add one to serve from a custom domain — see [Custom Domain Setup](#custom-domain-setup))
+- **Live site**: https://centralpa4thfest.org, served by GitHub Pages
+- **Custom domain**: set by `public/CNAME`. Keep that file. Without it the next publish drops the domain and the site goes down. How the domain was switched, its DNS records and the way back are in [docs/domain-switch.md](./docs/domain-switch.md)
 
 ### Technology Stack
 
@@ -234,12 +234,12 @@ The site will be built without a base path, making all assets available at the r
 
 ### Custom Domain Setup
 
-If using a custom domain:
+This is already done for centralpa4thfest.org. Don't repeat it: the live DNS records and the `www` redirect are described in [docs/domain-switch.md](./docs/domain-switch.md). For a new site using a custom domain:
 
 1. **Add a CNAME file** to the `public` directory with your domain:
 
    ```
-   ffcworkingsite1.org
+   example.org
    ```
 
 2. **Configure DNS records** at your domain provider:

@@ -14,15 +14,14 @@ export default function TermsOfService() {
     <main id="main-content" className="pt-[130px] pb-[54px]">
       <div className="py-[27px] w-[90%] md:w-[80%] mx-auto">
         <div className="aria-font">
-          {/* Effective Date */}
-          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
-            <em>Effective Date: 12-23-2026</em>
-          </p>
-
           {/* Main Title */}
           <h1 className="text-[30px] text-[#333] pb-[10px] leading-[1em] font-[500]">
             {siteConfig.name} Terms of Service
           </h1>
+          {/* Effective Date */}
+          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">
+            <em>Effective Date: 12-23-2026</em>
+          </p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">&nbsp;</p>
           <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">&nbsp;</p>
 

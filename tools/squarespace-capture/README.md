@@ -50,3 +50,4 @@ After the copy was merged, these scripts were run, in this order:
   that `layout.tsx` gives the Next.js pages.
 - `zeffy_donate.py` points every Donate link at the 4th Fest Zeffy form, adds
   Zeffy's pop-up attribute and script, and allows Zeffy in each page's CSP.
+- `live_review.py` holds the fixes from the reviews after the site went live. Run it last: it moves the Donate links from Zeffy's pop-up to our own window and gives the gallery smaller pictures.

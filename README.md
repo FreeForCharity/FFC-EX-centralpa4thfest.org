@@ -1,10 +1,12 @@
-# FFC Footer-Only Template
+# Central PA 4th Fest website
 
-[![CI - Build and Test](https://github.com/FreeForCharity/FFC-IN-Footer_Only_Template/actions/workflows/ci.yml/badge.svg)](https://github.com/FreeForCharity/FFC-IN-Footer_Only_Template/actions/workflows/ci.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/FreeForCharity/FFC-IN-Footer_Only_Template/badge)](https://scorecard.dev/viewer/?uri=github.com/FreeForCharity/FFC-IN-Footer_Only_Template)
+[![CI - Build and Test](https://github.com/FreeForCharity/FFC-EX-centralpa4thfest.org/actions/workflows/ci.yml/badge.svg)](https://github.com/FreeForCharity/FFC-EX-centralpa4thfest.org/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/FreeForCharity/FFC-EX-centralpa4thfest.org/badge)](https://scorecard.dev/viewer/?uri=github.com/FreeForCharity/FFC-EX-centralpa4thfest.org)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 
-A focused Next.js template that gives nonprofit websites a professional footer, legal policy pages, cookie compliance, analytics tracking, and team display -- all the backend formality a charity site needs.
+The website of Central PA 4th Fest, live at <https://centralpa4thfest.org> on GitHub Pages. It was copied from Squarespace and published here on December 30, 2026. Anything merged to `main` is on the public site within minutes.
+
+It is built on Free For Charity's Footer-Only Template, which supplies the policy pages, cookie notice and analytics. The sections below about "the template" describe that part.
 
 ## Manage this site
 
@@ -73,13 +75,14 @@ Both paths converge on the same validation gate that unlocks the domain step.
 ## Quick Start
 
 ```bash
-git clone https://github.com/FreeForCharity/FFC-IN-Footer_Only_Template.git
-cd FFC-IN-Footer_Only_Template
+git clone https://github.com/FreeForCharity/FFC-EX-centralpa4thfest.org.git
+cd FFC-EX-centralpa4thfest.org
 pnpm install
-pnpm run dev
+pnpm run build
+pnpm run preview
 ```
 
-Visit [http://localhost:3000](http://localhost:3000)
+Visit [http://localhost:3000](http://localhost:3000). Use the build, not `pnpm run dev`: the policy pages get the site's own header and footer during the build.
 
 ## What's Included
 
@@ -127,35 +130,21 @@ Visit [http://localhost:3000](http://localhost:3000)
 ## Project Structure
 
 ```
+public/
+  index.html                    # Home page
+  <page>/index.html             # Every other page of the site (sponsorship, parade, contact, ...)
+  _site-assets/                 # Pictures, fonts and styles of the copied pages
+  _site-assets/ffc/             # FFC's own styles and scripts: menus, forms, Donate and sponsor windows
+  CNAME                         # The domain. Deleting it takes centralpa4thfest.org down
 src/
-  app/
-    page.tsx                              # Home page (renders team section)
-    layout.tsx                            # Root layout with global metadata
-    globals.css                           # Global styles
-    home-page/                            # Homepage wrapper
-    cookie-policy/page.tsx                # Cookie Policy
-    donation-policy/page.tsx              # Donation Policy
-    privacy-policy/page.tsx               # Privacy Policy
-    security-acknowledgements/page.tsx    # Security Acknowledgements
-    terms-of-service/page.tsx             # Terms of Service
-    vulnerability-disclosure-policy/      # Vulnerability Disclosure Policy
-    sitemap.ts                            # Dynamic sitemap
-    robots.ts                             # Robots.txt config
-  components/
-    footer/                               # Site footer
-    header/                               # Site header/navigation
-    cookie-consent/                       # Cookie consent banner + preferences modal
-    google-tag-manager/                   # GTM integration
-    home-page/TheFreeForCharityTeam/      # Team section
-    ui/TeamMemberCard.tsx                 # Team member card component
-  data/
-    team.ts                               # Team member data loader
-    team/*.json                           # Individual team member JSON files
-  lib/
-    assetPath.ts                          # GitHub Pages asset path helper
-    fonts.ts                              # Font configuration
-    siteMetadata.ts                       # Site-wide metadata (SEO)
-public/                                   # Static assets (icons, images, fonts)
+  app/<policy>/page.tsx         # The six policy pages
+  app/not-found.tsx             # The page for a wrong address
+  app/sitemap.ts, robots.ts     # For search engines
+  lib/site.config.ts            # Name, EIN, addresses and links used by the policy pages
+  lib/analytics.config.ts       # Tag Manager id
+scripts/                        # Run during the build: puts the policy pages in the site's design, adds analytics
+tools/squarespace-capture/      # The scripts that made and corrected the copy (see its README)
+docs/domain-switch.md           # How the domain was switched, and the way back
 ```
 
 ## How This Helps Charities
@@ -220,7 +209,8 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed deployment instructions.
 
 - **Organization info, contact details, SEO identity**: Edit `src/lib/site.config.ts` — the single source of truth (name, EIN, phone, addresses, GuideStar links, social links, contact email). The footer and site metadata read from it. See [TEMPLATE_CUSTOMIZATION.md](./TEMPLATE_CUSTOMIZATION.md) for the full map.
 - **Footer quick links**: Edit the labels/anchors inline in `src/components/footer/index.tsx` to match your site's sections (keep the `Supported Charity Login` entry)
-- **Team members**: Edit JSON files in `src/data/team/`
+- **Page text and pictures**: Edit `public/<page>/index.html`
+- **Board members**: Edit `public/board-committees/index.html`
 - **Policy content**: Update policy page content in `src/app/*/page.tsx`
 - **Analytics**: Set your GTM ID in `src/lib/analytics.config.ts`
 - **Branding**: Replace logos in `public/` and update color scheme in `globals.css`

@@ -73,8 +73,8 @@ EVENT = {
     '@type': 'Event',
     'name': 'Central PA 4th Fest 2027: 100 Years of Fireworks',
     'description': (
-        "State College's Independence Day celebration, with fireworks every year "
-        'since 1927: the Firecracker 4K, the parade, a car show, family activities '
+        "State College's Independence Day celebration, a tradition since "
+        '1927: the Firecracker 4K, the parade, a car show, family activities '
         'and the fireworks show at Medlar Field.'
     ),
     'startDate': '2027-07-04',
