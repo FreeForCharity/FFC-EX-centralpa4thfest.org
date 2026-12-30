@@ -377,6 +377,13 @@
         src.setAttribute('data-visible', 'true');
         src.setAttribute('data-loaded', 'true');
       }
+      // Fetch a photo when it is on screen or one screen away (live_review.py
+      // parks the address of the others in data-ffc-src).
+      var img = it.querySelector('img[data-ffc-src]');
+      if (img && pos[idx] < 2 * w && pos[idx] + ws[idx] > -w) {
+        img.src = img.getAttribute('data-ffc-src');
+        img.removeAttribute('data-ffc-src');
+      }
       if (idx === a) it.setAttribute('data-active', 'true');
       else it.removeAttribute('data-active');
     });

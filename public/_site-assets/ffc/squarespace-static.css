@@ -795,3 +795,69 @@ p[data-ffc='celebrations-zeffy'] {
 .gallery-reel {
   touch-action: pan-y;
 }
+
+/* Between a tablet and a laptop the big logo pushed the menu onto two rows. */
+@media (min-width: 800px) and (max-width: 979px) {
+  .header .header-title-logo img {
+    width: auto !important;
+    max-height: 64px !important;
+  }
+  .header .header-nav-list {
+    flex-wrap: nowrap;
+  }
+  .header .header-nav-item:not(:first-child) {
+    margin-left: 12px;
+  }
+}
+@media (min-width: 800px) and (max-width: 899px) {
+  .header .header-title-logo img {
+    max-height: 52px !important;
+  }
+  .header .header-nav-item:not(:first-child) {
+    margin-left: 4px;
+  }
+  .header .header-actions .icon {
+    margin-left: 10px !important;
+  }
+}
+
+/* Narrow sponsor cards: keep button words whole. */
+.ffc-sponsor-levels a.sqs-block-button-element {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* No single word left alone on a heading's last line. */
+main h1,
+main h2 {
+  text-wrap: balance;
+}
+/* Event names in the home page's list stay on one line. */
+body.homepage main p a[style*='text-underline-offset'],
+[data-ffc='sponsor-online'],
+:has(> [data-ffc='sponsor-online']) > .sqs-block-button-element {
+  white-space: nowrap;
+}
+
+/* The plus sign of an open question becomes a minus. */
+.accordion-item__click-target[aria-expanded='true'] .plus__vertical-line {
+  display: none;
+}
+
+/* Section numbers on the policy pages match their headings. */
+#ffc-policy-content > div ol > li::marker {
+  font-size: 1.5rem;
+}
+
+/* Volunteer page on a phone: what it is and the sign-up button come before
+   the three photos. */
+@media (max-width: 767px) {
+  .fe-65e244dcdbb1c310cd92cd1f > .fe-block-yui_3_17_2_1_1709324059640_74450 {
+    order: -2 !important;
+  }
+  .fe-65e244dcdbb1c310cd92cd1f > .fe-block-yui_3_17_2_1_1713979372780_15280 {
+    order: -1 !important;
+  }
+}
