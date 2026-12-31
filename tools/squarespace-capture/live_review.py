@@ -89,6 +89,8 @@ CHOICES = {
             'hosted by Freedom Rising. </p>',
             f'hosted by Freedom Rising.</p><p data-ffc="venue">Central PA 4th Fest is on July 4, 2027, around {VENUE}.</p>',
         ),
+        # The button starts under the text on tablets, where the longer text used to reach it.
+        ('grid-area: 6/16/8/22;', 'grid-area: 7/16/9/22;'),
     ],
     'photos': [
         (
