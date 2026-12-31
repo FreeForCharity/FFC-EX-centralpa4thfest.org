@@ -27,6 +27,12 @@ test('cookie notice Accept button is readable', async ({ page }) => {
   expect(colors[0]).not.toEqual(colors[1])
 })
 
+test('parade page button opens the Freedom Rising registration page', async ({ page }) => {
+  await page.goto('/parade/')
+  const register = page.getByRole('link', { name: 'Register for the parade' })
+  await expect(register).toHaveAttribute('href', 'https://freedomrisingusa.org/parade-registration')
+})
+
 test('old 2027 sponsorship address sends visitors to /sponsorship/', async ({ page }) => {
   await page.goto('/2027-sponsorship-packages/')
   await expect(page).toHaveURL(/\/sponsorship\/$/)
