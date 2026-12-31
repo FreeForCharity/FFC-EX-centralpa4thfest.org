@@ -446,3 +446,32 @@ for (const [path, word] of [
     }
   })
 }
+
+// The date and place added to three pages (#222) must not push text over its neighbors.
+for (const path of ['/', '/fireworks/', '/parade/']) {
+  test(`date and venue show on ${path} without covering anything`, async ({ page }) => {
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(path)
+      const venue = page.locator('[data-ffc="venue"]')
+      await expect(venue).toBeVisible()
+      await expect(venue).toContainText('Medlar Field')
+      const overlaps = await venue.evaluate((el) => {
+        const block = el.closest('.fe-block')!
+        const text = el.closest('.sqs-html-content')!.getBoundingClientRect()
+        return [...block.parentElement!.children].filter((other) => {
+          if (other === block || !other.querySelector('.sqs-html-content, .sqs-block-button'))
+            return false
+          const r = other.getBoundingClientRect()
+          return (
+            r.top < text.bottom - 1 &&
+            r.bottom > text.top + 1 &&
+            r.left < text.right - 1 &&
+            r.right > text.left + 1
+          )
+        }).length
+      })
+      expect(overlaps, `${width}px wide`).toBe(0)
+    }
+  })
+}
