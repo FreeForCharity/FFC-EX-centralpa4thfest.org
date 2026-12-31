@@ -106,9 +106,10 @@ _STORE = {
 }
 REDIRECTS.update({f'store/{k}': v for k, v in _STORE.items()})
 
-# Short addresses that Squarespace sent to another website. /survey was handed
-# out with the November 2026 press release.
+# Short addresses that go to another website. /survey was handed out with the
+# November 2026 press release; /donate is easy to say and to print (#222).
 EXTERNAL = {
+    'donate': 'https://www.zeffy.com/en-US/donation-form/donate-to-make-4th-fest-happen',
     'survey': 'https://docs.google.com/forms/d/e/1FAIpQLScgyBcViZz4Uzy4jtKxU5vD_zkFKaOnjy1gcYHgQQdZR-p3sw/viewform',
 }
 REDIRECTS.update(EXTERNAL)

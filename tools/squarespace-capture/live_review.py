@@ -205,6 +205,16 @@ def keep_query(text):
     )
 
 
+EMAIL_BOX = re.compile(
+    r'<div class="newsletter-form-fields-wrapper form-fields".*?</div>\s*</div>\s*(?=<div data-animation-role="button")', re.S
+)
+
+
+def one_sign_up_button(text):
+    """Zeffy asks for the email address, so the newsletter boxes only need their button (issue 222)."""
+    return EMAIL_BOX.sub('', text)
+
+
 def main(root):
     base = pathlib.Path(root)
     for page in sorted(base.rglob('*.html')):
@@ -231,7 +241,7 @@ def main(root):
             new = lighter_banner(new, base, BANNERS[name])
         if name in ('photos', 'fireworks'):
             new = hold_paint(new)
-        new = keep_query(new)
+        new = one_sign_up_button(keep_query(new))
         if new != text:
             page.write_text(new, encoding='utf-8', newline='')
             print(f'updated {page}')

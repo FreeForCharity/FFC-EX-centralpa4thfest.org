@@ -59,7 +59,7 @@
 
 // Added by FFC: the Squarespace forms (newsletter and sponsor interest) posted
 // to Squarespace's servers, which a static copy does not have. The newsletter
-// form sends visitors to the Zeffy email sign-up form. The sponsor form checks
+// button opens the Zeffy email sign-up form. The sponsor form checks
 // the required fields, then opens an email draft that carries the answers. A
 // visitor without an email app gets the address, the answers to copy and a
 // phone number, so nobody is left with a form that went nowhere (issue #21).
@@ -111,7 +111,7 @@
   function note(form, html) {
     var box = form.parentNode.querySelector('.ffc-form-note');
     if (!box) {
-      // A newsletter message goes right under the email box, centered like it.
+      // A newsletter message goes right under the button, centered like it.
       var body = form.querySelector('.newsletter-form-body');
       box = document.createElement('div');
       box.className = 'ffc-form-note';
@@ -130,7 +130,7 @@
     var box = note(form, '');
     box.textContent = text;
     // Beside the field: under a long form nobody would see it.
-    var item = !form.classList.contains('newsletter-form') && field.closest('.form-item');
+    var item = field.closest('.form-item');
     if (item) item.appendChild(box);
     field.setAttribute('aria-invalid', 'true');
     field.setAttribute('aria-describedby', box.id);
@@ -541,6 +541,10 @@
     var speed = parseFloat(m.getAttribute('data-animation-speed')) || 0.5;
     var half = track.getBoundingClientRect().width / 2;
     track.style.animationDuration = Math.max(4, half / (120 * speed)) + 's';
+    // Moves for five seconds, then holds still so it is easy to read (issue 222).
+    setTimeout(function () {
+      track.style.animationPlayState = 'paused';
+    }, 5000);
   }
   function all() {
     Array.prototype.forEach.call(document.querySelectorAll('.Marquee'), build);
