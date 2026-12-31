@@ -53,6 +53,55 @@ REPLACEMENTS = {
 }
 
 
+# Choices 4th Fest settled on Dec 31, 2026 (issue 222). Events and About get theirs in section_pages.py.
+VENUE = "Medlar Field at Penn State's University Park campus"
+CAR_SHOW = 'Car Show — Central PA 4th Fest'
+CHOICES = {
+    '.': [
+        (
+            'we are eager to share that in 2027, we prepare to honor 100 years of community-organized fireworks '
+            'and festivities in Happy Valley; a tradition carried forward since 1927 by civic groups like the '
+            'Alpha Fire Company and Sunrise Kiwanis Club, followed by The Great American 4th of July and today, '
+            'the Central PA 4th Fest.',
+            'we are eager to share that in 2027 we honor 100 years of community-organized fireworks and '
+            'festivities in Happy Valley. Civic groups like the Alpha Fire Company and Sunrise Kiwanis Club have '
+            'carried the tradition forward since 1927, followed by The Great American 4th of July and, today, '
+            'the Central PA 4th Fest.',
+        ),
+        (
+            '>July 4, 2027</h1><p class="sqsrte-large preFade',
+            f'>July 4, 2027</h1><p class="sqsrte-large" data-ffc="venue" style="text-align: center;">{VENUE}</p>'
+            '<p class="sqsrte-large preFade',
+        ),
+    ],
+    'fireworks': [
+        (
+            'data-sqsp-text-block-content=""><p class="preFade fadeIn" style="white-space: pre-wrap; '
+            'transition-timing-function: ease; transition-duration: 0.9s; transition-delay: 0.365217s;">For decades',
+            f'data-sqsp-text-block-content=""><p data-ffc="venue"><strong>July 4, 2027 • {VENUE}</strong></p>'
+            '<p class="preFade fadeIn" style="white-space: pre-wrap; '
+            'transition-timing-function: ease; transition-duration: 0.9s; transition-delay: 0.365217s;">For decades',
+        ),
+    ],
+    # The date and place of 4th Fest. Freedom Rising sets the parade's own route and time.
+    'parade': [
+        (
+            'hosted by Freedom Rising. </p>',
+            f'hosted by Freedom Rising.</p><p data-ffc="venue">Central PA 4th Fest is on July 4, 2027, around {VENUE}.</p>',
+        ),
+    ],
+    'photos': [
+        (
+            'Sam Knutson, K. Reilly and Carolyn M. Todd-Larson for',
+            'Sam Knutson, K. Reilly, Carolyn M. Todd-Larson, James Valent, John Larson, Lisa Cirincione and '
+            'Chris Taschner for',
+        ),
+    ],
+    'firecracker-car-show': [(f'Firecracker {CAR_SHOW}', f'Cruise-in {CAR_SHOW}')],
+    'board-committees': [('Board Member, Firecracker Car Show', 'Board Member, Cruise-in Car Show')],
+}
+
+
 def donate_popup(text):
     """Donate opens in our own window, which has a Close button (issue 195)."""
     text = ZEFFY_LINK.sub(DONATE_ATTRS, text)
@@ -160,7 +209,7 @@ def main(root):
         text = page.read_text(encoding='utf-8')
         name = page.parent.relative_to(base).as_posix()
         new = donate_popup(text)
-        for old, fixed in REPLACEMENTS.get(name, []):
+        for old, fixed in REPLACEMENTS.get(name, []) + CHOICES.get(name, []):
             new = new.replace(old, fixed)
         if name == 'photos':
             new = park_gallery(small_gallery(new, page))

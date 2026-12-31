@@ -91,6 +91,7 @@ ABOUT = [
 EVENTS_INTRO = '''
         <h1>Events</h1>
         <p class="sqsrte-large">Join us on July 4, 2027, for the race, the parade, the car show, the celebrations and the fireworks. Pick an event to learn more.</p>
+        <p>Details on cost, parking, the rain plan and the fireworks start time will be posted here.</p>
 '''
 
 ABOUT_INTRO = f'''
