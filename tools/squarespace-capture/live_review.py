@@ -34,6 +34,10 @@ REPLACEMENTS = {
         ('1930’s and older', '1930s and older'),
     ],
     'proud-american-fund': [('State College, PA. 16804', 'State College, PA 16804')],
+    'parade': [
+        ('https://freedomrisingusa.org/parade-brief', 'https://freedomrisingusa.org/parade-registration'),
+        ('LEARN MORE ABOUT THE PARADE', 'REGISTER FOR THE PARADE'),
+    ],
     'fireworks': [
         ('choreographed to simulcast the show on <a', 'choreographed to music that is simulcast on <a'),
     ],
