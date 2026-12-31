@@ -99,7 +99,7 @@ ABOUT_INTRO = f'''
             <h1>About 4th Fest</h1>
             <p class="sqsrte-large">4th Fest is an experience and a tradition for locals and visitors to come together around Medlar Field at Penn State's University Park campus to celebrate our country and our community, and to honor our military and veterans.</p>
             <p>In 2027 we honor 100 years of community-organized fireworks and festivities in Happy Valley. Civic groups like the Alpha Fire Company and Sunrise Kiwanis Club have carried the tradition forward since 1927, followed by The Great American 4th of July and, today, the Central PA 4th Fest.</p>
-            <p>Central PA 4th Fest is an all-volunteer 501(c)(3). 100% of funding comes from grants, community partners, sponsorships and event operations.</p>
+            <p>Central PA 4th Fest is an all-volunteer 501(c)(3). 100% of funding comes from donations, grants, community partners, sponsorships and event operations.</p>
           </div>
           <img src="{IMAGES}04-flag-beaver-stadium-6592749e87.webp" alt="A large American flag flying beside Beaver Stadium" width="750" height="500">
         </div>

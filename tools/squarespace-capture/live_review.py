@@ -26,6 +26,8 @@ GALLERY_WIDTH = 1000
 GALLERY_IMG = re.compile(r'<img\b[^>]*elementtiming="nbf-gallery-reel-item"[^>]*>')
 
 REPLACEMENTS = {
+    # The home page. About gets the same sentence from section_pages.py.
+    '.': [('100% of funding comes from grants,', '100% of funding comes from donations, grants,')],
     'firecracker-car-show': [
         ('2000’s and up', '2000s and up'),
         ('1980’s-1990’s', '1980s-1990s'),
