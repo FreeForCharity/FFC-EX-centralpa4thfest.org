@@ -242,7 +242,10 @@ test('sponsor form checks its fields, then offers the answers by email and to co
   await expect(note).toHaveText('Please fill in: Organization / Business Name.')
   await expect(note).toBeInViewport()
 
-  await form.getByLabel('Organization / Business Name').fill('Test Company')
+  const company = form.getByLabel('Organization / Business Name')
+  await expect(company).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  await expect(company).toHaveCSS('color', 'rgb(17, 17, 17)')
+  await company.fill('Test Company')
   await form.getByLabel('First Name').fill('Test')
   await form.getByLabel('Last Name').fill('Person')
   await form.getByLabel('Email').fill('test@example.com')
@@ -256,18 +259,47 @@ test('sponsor form checks its fields, then offers the answers by email and to co
   await expect(note.getByLabel('Your answers')).toHaveValue(/Test Company[\s\S]*Car Show/)
 })
 
-test('newsletter form says what to fix, right by the email box', async ({ page }) => {
+test('the newsletter button opens the Zeffy sign-up form, with no email box before it', async ({
+  page,
+  context,
+}) => {
+  await context.route(/zeffy\.com/, (route) => route.fulfill({ body: 'Zeffy' }))
   await page.goto('/')
+  await expect(page.locator('.newsletter-form')).toHaveCount(2)
+  await expect(page.locator('.newsletter-form input')).toHaveCount(0)
   const form = page.locator('footer form.newsletter-form')
-  const email = form.getByLabel('Email Address')
-  const note = form.locator('.ffc-form-note')
+  const opened = context.waitForEvent('page')
   await form.getByRole('button', { name: 'Sign Up' }).click()
-  await expect(note).toHaveText('Please enter your email address.')
-  await expect(email).toBeFocused()
-  await expect(email).toHaveAccessibleDescription('Please enter your email address.')
-  await email.fill('someone@')
-  await form.getByRole('button', { name: 'Sign Up' }).click()
-  await expect(note).toHaveText('Please enter a valid email address.')
+  await expect(await opened).toHaveURL(/zeffy\.com\/en-US\/newsletter-form\//)
+  await expect(form.locator('.ffc-form-note')).toContainText('opens in a new tab')
+})
+
+test('newsletter buttons sit in the middle of their form', async ({ page }) => {
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const off = await page.locator('.newsletter-form').evaluateAll((forms) =>
+      forms.map((form) => {
+        const f = form.getBoundingClientRect()
+        const b = form.querySelector('button')!.getBoundingClientRect()
+        return Math.round(Math.abs(f.left + f.width / 2 - (b.left + b.width / 2)))
+      })
+    )
+    for (const gap of off) expect(gap, `${width}px wide`).toBeLessThanOrEqual(4)
+  }
+})
+
+test('/donate/ goes to the Zeffy donation form', async ({ page }) => {
+  await page.route(/zeffy\.com/, (route) => route.fulfill({ body: 'Zeffy' }))
+  await page.goto('/donate/')
+  await expect(page).toHaveURL(/zeffy\.com\/en-US\/donation-form\/donate-to-make-4th-fest-happen$/)
+})
+
+test('the moving Fireworks title holds still after five seconds', async ({ page }) => {
+  await page.goto('/fireworks/')
+  const track = page.locator('.ffc-marquee-track')
+  await expect(track).toHaveCSS('animation-play-state', 'running')
+  await expect(track).toHaveCSS('animation-play-state', 'paused', { timeout: 8000 })
 })
 
 test('a printed page has dark text and the FAQ answers', async ({ page }) => {
@@ -359,14 +391,14 @@ test('phone menu folders work with the keyboard', async ({ page }) => {
 })
 
 for (const width of [1150, 1300, 1440, 1600]) {
-  test(`footer sign-up box stays clear of the legal text at ${width}px`, async ({ page }) => {
+  test(`footer sign-up button stays clear of the legal text at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/contact/')
     const legal = page.locator('footer').getByText('is the public name of').first()
-    const box = page.locator('footer').getByLabel('Email Address')
+    const button = page.locator('footer').getByRole('button', { name: 'Sign Up' })
     const text = await legal.boundingBox()
-    const field = await box.boundingBox()
-    expect(text!.x + text!.width).toBeLessThanOrEqual(field!.x + 1)
+    const spot = await button.boundingBox()
+    expect(text!.x + text!.width).toBeLessThanOrEqual(spot!.x + 1)
   })
 }
 
@@ -393,11 +425,6 @@ test('Escape closes the Donate window and leaves the phone menu open behind it',
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog[open]')).toHaveCount(0)
   await expect(page.locator('body')).toHaveClass(/header--menu-open/)
-})
-
-test('the newsletter box has a name for screen readers', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('textbox', { name: 'Email Address' }).first()).toBeVisible()
 })
 
 test('the sponsor form email box autofills an email', async ({ page }) => {

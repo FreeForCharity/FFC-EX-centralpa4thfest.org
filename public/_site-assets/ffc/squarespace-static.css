@@ -181,11 +181,17 @@ section[data-section-theme=''] .newsletter-form-header-description p {
   text-transform: none;
 }
 
-/* The sponsor form's boxes are dark blue and typed text came out red on them,
-   too faint to read. */
+/* The sponsor form's boxes were solid dark blue and did not look like boxes to
+   type in: white, with a dark blue edge and dark text. */
 .react-form-contents input[type='text'],
 .react-form-contents input[type='email'] {
-  color: #fff !important;
+  color: #111 !important;
+  background: #fff !important;
+  border: 1px solid hsla(var(--darkAccent-hsl), 1) !important;
+}
+.react-form-contents .field > .form-input-effects .form-input-effects-border {
+  background: none !important;
+  border-color: hsla(var(--darkAccent-hsl), 1) !important;
 }
 
 /* Links inside lists looked like plain text on the policy and not-found pages. */
@@ -193,23 +199,15 @@ section[data-section-theme=''] .newsletter-form-header-description p {
   text-decoration: underline;
 }
 
-/* On tablets the footer's sign-up box is wider than its column and ran off the
-   right edge of the screen, over the legal text. Stack the box and button. */
+/* On tablets keep the footer's sign-up button inside its column. */
 @media (min-width: 768px) and (max-width: 1100px) {
-  #footer-sections .newsletter-form-fields-wrapper,
-  #footer-sections .newsletter-form-field-wrapper,
   #footer-sections .newsletter-form-button-wrapper {
     display: block !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
   }
-  #footer-sections .newsletter-form-field-element {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  /* The legal text and the sign-up box share a grid column, so they touched. */
+  /* The legal text and the sign-up button share a grid column, so they touched. */
   #footer-sections .fe-block-yui_3_17_2_1_1791735049473_1705 {
     grid-column: 7 / 19 !important;
   }
